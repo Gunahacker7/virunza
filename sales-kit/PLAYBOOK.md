@@ -1,6 +1,6 @@
-# Menu QR Pay — Local Restaurant Sales Playbook
+# Vpay — Local Restaurant Sales Playbook
 
-Turn **Menu QR Pay** into recurring monthly revenue by offering local restaurants, messes, tiffin centers, bakeries, and biryani shops a **0% commission QR ordering & direct UPI payment system**.
+Turn **Vpay** into recurring monthly revenue by offering local restaurants, messes, tiffin centers, bakeries, and biryani shops a **0% commission QR ordering & direct UPI payment system**.
 
 ---
 

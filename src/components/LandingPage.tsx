@@ -160,10 +160,13 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
       <header className="sticky top-0 z-30 border-b border-gray-200/80 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <span className="hero-gradient flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm">
-              <QrCode className="h-5 w-5" />
+            <span className="hero-gradient flex h-9 w-9 items-center justify-center rounded-xl text-[18px] font-black tracking-tight text-white shadow-sm">
+              V
             </span>
-            <span className="text-[17px] font-extrabold tracking-tight">Menu QR Pay</span>
+            <div className="leading-none">
+              <span className="text-[19px] font-black tracking-tight text-[#1A1A1A]">V<span className="text-[#D94E0F]">pay</span></span>
+              <span className="block text-[9.5px] font-bold tracking-[0.12em] text-gray-400">SCAN · ORDER · PAY</span>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -366,7 +369,7 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
                 Typical 22% app commission: {formatMoney(savings.aggregatorFee, cfg.currency)}/mo
               </p>
               <p className="mt-3 text-[12px] font-bold uppercase tracking-wider text-[#0F9D58]">
-                Extra Profit Kept With Menu QR Pay
+                Extra Profit Kept With Vpay
               </p>
               <p className="mt-1 text-[34px] font-extrabold tracking-tight text-[#0F9D58]">
                 {formatMoney(savings.netSavings, cfg.currency)}
@@ -596,11 +599,28 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
               </button>
             </form>
           )}
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3 border-t border-gray-100 pt-5 text-[13px] font-bold">
+            <a
+              href="https://wa.me/919884776652?text=Hi%20Gunasekar%2C%20I%20want%20to%20set%20up%20Vpay%20QR%20ordering%20for%20my%20business."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#25D366]/15 px-4 py-2 text-[#128C7E] hover:bg-[#25D366]/25"
+            >
+              WhatsApp: +91 9884776652
+            </a>
+            <a
+              href="tel:+919884776652"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gray-100 px-4 py-2 text-gray-800 hover:bg-gray-200"
+            >
+              Call: +91 9884776652
+            </a>
+          </div>
         </div>
       </section>
 
       <footer className="border-t border-gray-200 bg-white px-4 py-6 text-center text-[12.5px] text-gray-500">
-        Menu QR Pay · Scan → Order → Pay · Zero commission for hotels &amp; restaurants
+        Vpay · Built by Gunasekar E · Chennai, India · Zero commission for hotels &amp; restaurants
       </footer>
     </div>
   );

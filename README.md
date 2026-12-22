@@ -1,4 +1,4 @@
-# Menu QR Pay (Anbu Mess)
+# Vpay (Anbu Mess)
 
 Full-stack QR menu, UPI checkout, printable Table QR card generator, and real-time Kitchen & Owner portal for restaurants.
 

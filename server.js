@@ -782,5 +782,5 @@ app.get('/{*splat}', (_req, res) => {
 const port = Number(process.env.PORT) || 8080;
 const host = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
 app.listen(port, host, () => {
-  console.log(`Menu QR Pay listening at http://localhost:${port}`);
+  console.log(`Vpay listening at http://localhost:${port}`);
 });
