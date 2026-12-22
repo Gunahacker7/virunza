@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kitchen — Menu QR Pay</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans Tamil",sans-serif;background:#17121f;color:#f5f2ff}
+header{padding:16px 20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#221838;position:sticky;top:0;z-index:2}
+h1{font-size:20px;margin:0}.muted{color:#b9aed6;font-size:13px}
+input,button{font:inherit;border-radius:10px;border:1px solid #4a3a6e;padding:10px 12px}
+input{background:#100b1a;color:#fff}button{background:#ff7a18;color:#fff;border:0;font-weight:800;cursor:pointer}
+button.ghost{background:#332452}button:disabled{opacity:.45}
+main{padding:16px;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.order{background:#241a3d;border:1px solid #3d2c63;border-radius:16px;padding:14px}
+.order h2{margin:0 0 4px;font-size:17px}.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:900;background:#4a3a6e}
+.badge.awaiting_payment{background:#7a4a00}.badge.payment_claimed{background:#8a6d00}
+.badge.paid_verified{background:#0f7a44}.badge.preparing{background:#1450a0}
+.badge.served{background:#374151}.badge.cancelled{background:#7a1f1f}
+.items{margin:10px 0;line-height:1.55}.total{font-size:19px;font-weight:900}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row button{flex:1;padding:11px 6px;font-size:13px}
+#msg{padding:0 20px}.empty{padding:30px;text-align:center;color:#b9aed6;grid-column:1/-1}
+</style>
+</head>
+<body>
+<header>
+  <h1>🍳 Kitchen Dashboard</h1>
+  <span class="muted" id="state">Kitchen key podunga</span>
+  <input id="key" type="password" placeholder="Kitchen key" autocomplete="current-password">
+  <button id="connect">Connect</button>
+  <button id="refresh" class="ghost" disabled>↻ Refresh</button>
+</header>
+<p id="msg" class="muted"></p>
+<main id="list"><div class="empty">Orders inga varum — payment verify panni, preparing, served mark pannunga.</div></main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let key=sessionStorage.getItem("mqp_kitchen_key")||"", timer=null, seen=new Set(), first=true;
+if(key) $("#key").value=key;
+const NEXT={awaiting_payment:[["paid_verified","✅ Payment verified"],["cancelled","✕ Cancel"]],
+ payment_claimed:[["paid_verified","✅ Payment verified"],["cancelled","✕ Cancel"]],
+ paid_verified:[["preparing","🍳 Preparing"],["cancelled","✕ Cancel"]],
+ preparing:[["served","✔ Served"],["cancelled","✕ Cancel"]],served:[],cancelled:[]};
+async function api(path,opts={}){
+  const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json","x-kitchen-key":key,...(opts.headers||{})}});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error||("HTTP "+r.status));
+  return j;
+}
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)();
+  const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);
+  o.frequency.value=880;g.gain.value=.12;o.start();o.stop(a.currentTime+.35);}catch(e){}}
+async function load(){
+  try{
+    const {orders}=await api("/api/orders");
+    $("#state").textContent="Live · "+new Date().toLocaleTimeString("en-IN")+" · auto-refresh 10s";
+    $("#msg").textContent="";
+    const fresh=orders.filter(o=>!seen.has(o.id)&&["awaiting_payment","payment_claimed","paid_verified"].includes(o.status));
+    if(!first&&fresh.length)beep();
+    orders.forEach(o=>seen.add(o.id)); first=false;
+    $("#list").innerHTML=orders.length?orders.map(o=>`
+      <article class="order">
+        <h2>🪑 Table ${esc(o.table)} ${o.name?"· "+esc(o.name):""}</h2>
+        <span class="badge ${esc(o.status)}">${esc(o.status.replaceAll("_"," ").toUpperCase())}</span>
+        <span class="muted">${esc(o.id)} · ${esc(new Date(o.at).toLocaleTimeString("en-IN"))}</span>
+        <div class="items">${(o.items||[]).map(i=>`• ${esc(i.name)} × <b>${esc(i.qty)}</b>`).join("<br>")}</div>
+        <div class="total">₹${esc(o.total)}</div>
+        <div class="muted">Payment: ${esc(o.paymentMethod||"upi_manual")}${o.paymentId?" · "+esc(o.paymentId):""}</div>
+        <div class="row">${(NEXT[o.status]||[]).map(([s,label])=>
+          `<button data-id="${esc(o.id)}" data-status="${s}">${label}</button>`).join("")}</div>
+      </article>`).join("")
+      :`<div class="empty">Innum orders illa.</div>`;
+    document.querySelectorAll("[data-status]").forEach(b=>b.onclick=async()=>{
+      b.disabled=true;
+      try{await api("/api/orders",{method:"PATCH",body:JSON.stringify({id:b.dataset.id,status:b.dataset.status})});load();}
+      catch(e){$("#msg").textContent="⚠️ "+e.message;b.disabled=false;}
+    });
+  }catch(e){$("#state").textContent="⚠️ "+e.message;}
+}
+$("#connect").onclick=()=>{key=$("#key").value.trim();
+  if(!key)return $("#msg").textContent="Kitchen key podunga";
+  sessionStorage.setItem("mqp_kitchen_key",key);
+  $("#refresh").disabled=false;first=true;seen=new Set();load();
+  clearInterval(timer);timer=setInterval(load,10000);};
+$("#refresh").onclick=load;
+if(key)$("#connect").click();
+</script>
+</body>
+</html>

@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Menu QR Pay — Scan. Order. Pay.</title>
+<meta name="description" content="Modern QR menu card with cart, WhatsApp order and UPI payment for tea shops and hotels.">
+<meta name="theme-color" content="#e23744">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍽️%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Menu QR Pay — Scan. Order. Pay.">
+<meta property="og:description" content="QR menu with cart, WhatsApp order and UPI payment. No app needed.">
+<style>
+:root{
+  --red:#e23744;--orange:#ff7a18;--amber:#ffb703;--green:#0f9d58;--ink:#1c1c28;
+  --muted:#6b7280;--bg:#f4f4f8;--card:#fff;--line:#ececf2;--radius:20px;
+  --shadow:0 10px 30px rgba(28,28,40,.10);--shadow-sm:0 3px 12px rgba(28,28,40,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Noto Sans Tamil",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e9e9f0;color:var(--ink)}
+.phone{max-width:480px;margin:0 auto;background:var(--bg);min-height:100vh;position:relative;box-shadow:0 0 60px rgba(0,0,0,.18)}
+@media(min-width:900px){.phone{max-width:760px}}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;padding:18px 20px 26px;border-radius:0 0 30px 30px;
+  background:linear-gradient(135deg,#8e0e1a 0%,var(--red) 42%,var(--orange) 82%,var(--amber) 130%)}
+.hero-glow{position:absolute;border-radius:50%;filter:blur(2px);opacity:.35;background:#fff}
+.hero-glow.a{width:220px;height:220px;right:-70px;top:-90px}
+.hero-glow.b{width:130px;height:130px;left:-40px;bottom:-70px;opacity:.18}
+.toprow{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.logo{width:46px;height:46px;display:grid;place-items:center;font-size:25px;background:rgba(255,255,255,.22);
+  border:1.5px solid rgba(255,255,255,.5);border-radius:15px;backdrop-filter:blur(6px)}
+.scan-pill{font-size:11px;font-weight:800;letter-spacing:1.6px;background:rgba(0,0,0,.28);
+  padding:7px 13px;border-radius:999px}
+.live{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:1px;
+  background:rgba(255,255,255,.2);padding:7px 11px;border-radius:999px}
+.live span{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.hero h1{position:relative;z-index:1;margin:16px 0 0;font-size:42px;line-height:1.05;font-weight:900;letter-spacing:-.5px}
+.tamil-name{position:relative;z-index:1;margin:5px 0 0;font-family:"Noto Sans Tamil",system-ui,sans-serif;font-weight:700;font-size:16px;color:#ffe9c9}
+.tag{position:relative;z-index:1;margin:4px 0 0;opacity:.92;font-size:14px}
+.meta{position:relative;z-index:1;margin-top:15px;display:flex;gap:8px;flex-wrap:wrap}
+.meta span{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);
+  padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700}
+.meta .rate{background:#fff;color:var(--ink)} .meta .rate small{color:var(--muted);font-weight:600}
+.offer{position:relative;z-index:1;margin-top:15px;background:linear-gradient(90deg,#fff8e6,#ffe9c9);color:#7c3f00;
+  border-radius:14px;padding:11px 14px;font-size:13px;box-shadow:var(--shadow-sm)}
+
+/* ---------- TABS ---------- */
+.tabs{position:sticky;top:0;z-index:30;display:flex;gap:8px;margin:-16px 16px 0;padding:7px;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-radius:18px;box-shadow:var(--shadow)}
+.tab{flex:1;border:0;background:transparent;border-radius:13px;padding:8px 4px 7px;font:inherit;font-size:19px;
+  font-weight:700;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;transition:.2s}
+.tab small{font-size:11.5px;font-weight:700}
+.tab.active{background:linear-gradient(135deg,var(--red),var(--orange));color:#fff;box-shadow:0 6px 16px rgba(226,55,68,.35)}
+
+main{padding:16px 16px 120px}
+.view{display:none}.view.active{display:block;animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- SEARCH + CATS ---------- */
+.searchwrap{display:flex;gap:10px;align-items:stretch}
+.searchbar{flex:1;display:flex;align-items:center;gap:9px;background:#fff;border:1.5px solid var(--line);
+  border-radius:16px;padding:0 14px;box-shadow:var(--shadow-sm)}
+.searchbar:focus-within{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,122,24,.15)}
+.searchbar input{flex:1;border:0;outline:0;font:inherit;font-size:15px;padding:14px 0;background:transparent;min-width:0}
+.vegtoggle{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff;
+  border:1.5px solid var(--line);border-radius:16px;padding:6px 12px;font-size:10.5px;font-weight:800;color:var(--green);cursor:pointer;box-shadow:var(--shadow-sm)}
+.vegtoggle input{position:absolute;opacity:0;width:1px;height:1px}
+.vegtoggle:focus-within{outline:2px solid var(--orange);outline-offset:2px}
+.vegtoggle i{width:38px;height:21px;border-radius:999px;background:#d7d7e0;position:relative;transition:.2s}
+.vegtoggle i::after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.vegtoggle input:checked + i{background:var(--green)} .vegtoggle input:checked + i::after{left:19px}
+.cats{display:flex;gap:9px;overflow-x:auto;padding:16px 2px 6px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px;padding:10px 8px;
+  border:1.5px solid var(--line);background:#fff;border-radius:17px;cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:var(--ink);transition:.2s;box-shadow:var(--shadow-sm)}
+.cat .ce{font-size:23px}
+.cat.active{background:linear-gradient(150deg,#fff1e6,#ffe3d3);border-color:var(--orange);color:#b34a00;transform:translateY(-2px)}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:18px 2px 10px}
+.section-head h2{margin:0;font-size:19px;font-weight:800;letter-spacing:-.3px}
+.section-head span{color:var(--muted);font-size:12.5px;font-weight:600}
+.cat-title{display:flex;align-items:center;gap:10px;margin:22px 0 11px;font-size:16.5px;font-weight:800}
+.cat-title::after{content:"";flex:1;height:1.5px;background:linear-gradient(90deg,var(--line),transparent)}
+
+/* ---------- ITEM CARDS ---------- */
+.item{position:relative;display:flex;gap:14px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:var(--shadow-sm);animation:fadeUp .4s ease both}
+.thumb{position:relative;flex:none;width:96px;height:96px;border-radius:16px;display:grid;place-items:center;overflow:hidden}
+.thumb .food{font-size:52px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.25));animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-2deg)}}
+.thumb::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 25% 15%,rgba(255,255,255,.55),transparent 55%)}
+.ribbon{position:absolute;left:0;top:9px;z-index:2;background:linear-gradient(90deg,var(--amber),var(--orange));color:#5c2e00;
+  font-size:9px;font-weight:900;letter-spacing:.6px;padding:3px 8px 3px 6px;border-radius:0 999px 999px 0}
+.item-body{flex:1;min-width:0;padding-bottom:34px}
+.item h3{margin:0;font-size:15.5px;font-weight:800;line-height:1.3;display:flex;gap:7px;align-items:flex-start}
+.dot{flex:none;width:16px;height:16px;margin-top:2px;border:2px solid;border-radius:4px;display:grid;place-items:center;background:#fff}
+.dot::after{content:"";width:7px;height:7px;border-radius:50%}
+.dot.veg{border-color:var(--green)} .dot.veg::after{background:var(--green)}
+.dot.nonveg{border-color:#c0392b} .dot.nonveg::after{background:#c0392b;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.dot.egg{border-color:#d99a00} .dot.egg::after{background:#d99a00}
+.ta{font-family:"Noto Sans Tamil",system-ui,sans-serif;color:#b34a00;font-weight:700;font-size:13px;margin-top:1px}
+.item p{margin:4px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
+.facts{display:flex;gap:10px;margin-top:7px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.facts .r{color:#fff;background:var(--green);padding:1.5px 7px;border-radius:6px}
+.price-row{position:absolute;left:124px;right:14px;bottom:13px;display:flex;align-items:center;justify-content:space-between}
+.price{font-size:17px;font-weight:900}.price small{color:var(--muted);font-size:11px;font-weight:600;text-decoration:line-through;margin-left:5px}
+.addbtn{background:#fff;color:var(--green);border:1.5px solid #cdeeda;border-radius:12px;padding:9px 24px;
+  font:inherit;font-weight:900;font-size:14px;letter-spacing:.5px;cursor:pointer;box-shadow:0 5px 14px rgba(15,157,88,.18);transition:.15s}
+.addbtn:active{transform:scale(.94)} .addbtn small{display:block;font-size:8.5px;letter-spacing:1px;color:var(--muted);font-weight:700}
+.qty{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--green),#0b7a45);color:#fff;
+  border-radius:12px;padding:6px 9px;box-shadow:0 6px 16px rgba(15,157,88,.35)}
+.qty button{background:rgba(255,255,255,.22);color:#fff;border:0;width:29px;height:29px;border-radius:9px;font-size:18px;font-weight:900;cursor:pointer}
+.qty button:active{transform:scale(.9)} .qty b{min-width:16px;text-align:center;font-size:16px}
+.soldout{opacity:.55}.soldout .thumb{filter:grayscale(1)}.sold-badge{background:#374151;color:#fff;border:0;border-radius:12px;padding:9px 18px;font:inherit;font-weight:900;font-size:13px}
+.note{color:var(--muted);font-size:12.5px;text-align:center;line-height:1.6;margin:22px 0 0}
+.empty{text-align:center;padding:44px 20px;color:var(--muted)} .empty .big{font-size:52px}
+
+/* ---------- CARDS / FORMS ---------- */
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.card-icon{width:48px;height:48px;display:grid;place-items:center;font-size:24px;border-radius:15px;
+  background:linear-gradient(140deg,#fff1e6,#ffe0cc);margin-bottom:10px}
+.card h2{margin:0 0 6px;font-size:19px;font-weight:800}
+.card label,.sheet label{display:block;margin:13px 0;font-weight:700;font-size:13px}
+.card input,.card select,.sheet input{width:100%;margin-top:6px;padding:13px 14px;border:1.5px solid var(--line);
+  border-radius:13px;font:inherit;font-size:15px;background:#fbfbfd;outline:0}
+.card input:focus,.card select:focus,.sheet input:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 4px rgba(255,122,24,.14)}
+.btn{display:block;width:100%;text-align:center;padding:15px;border-radius:15px;border:1.5px solid var(--line);
+  background:#fff;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer;margin-top:12px;text-decoration:none;color:var(--ink);transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(135deg,var(--red),var(--orange));color:#fff;border:0;box-shadow:0 9px 22px rgba(226,55,68,.32)}
+.btn.upi{background:linear-gradient(135deg,#5f259f,#8b3fd9);color:#fff;border:0;box-shadow:0 9px 22px rgba(95,37,159,.3)}
+.btn.wa{background:linear-gradient(135deg,#128c4a,#25d366);color:#fff;border:0;box-shadow:0 9px 22px rgba(18,140,74,.3)}
+.btn.danger{color:#b91c1c}.btn.big{padding:17px;font-size:16.5px}
+.muted{color:var(--muted);font-size:13.5px;line-height:1.6}.center{text-align:center}.small{font-size:12px}
+
+/* ---------- TABLE QR CARD ---------- */
+.table-card{position:relative;overflow:hidden;border-radius:24px;text-align:center;padding:24px 18px;margin-top:18px;color:#fff;
+  background:linear-gradient(160deg,#8e0e1a,var(--red) 45%,var(--orange));box-shadow:var(--shadow)}
+.table-card::before,.table-card::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.16)}
+.table-card::before{width:190px;height:190px;right:-70px;top:-80px}
+.table-card::after{width:140px;height:140px;left:-55px;bottom:-65px}
+.tc-top{font-size:34px;position:relative;z-index:1}
+.tc-name{font-size:30px;font-weight:900;position:relative;z-index:1}
+.tc-tamil{font-family:"Noto Sans Tamil",sans-serif;font-weight:700;font-size:13px;color:#ffe9c9;position:relative;z-index:1}
+.tc-scan{font-weight:900;letter-spacing:2.5px;margin:12px 0 4px;font-size:17px;line-height:1.5;position:relative;z-index:1}
+.qrbox{display:flex;justify-content:center;padding:12px;position:relative;z-index:1;width:100%;max-width:100%;overflow:hidden}
+.qrbox svg,.qrbox img,.qrbox canvas{background:#fff;padding:10px;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.28);width:min(240px,78vw);max-width:100%;height:auto;display:block}
+.qr-fallback{background:#fff;color:var(--ink);border-radius:16px;padding:16px;max-width:100%;font-size:13px;line-height:1.6;text-align:center;overflow-wrap:anywhere;word-break:break-all}
+.qr-fallback span{color:var(--muted);font-size:11.5px}
+.tc-table{display:inline-block;font-size:24px;font-weight:900;background:#fff;color:var(--red);
+  padding:7px 28px;border-radius:999px;position:relative;z-index:1}
+.tc-pay{margin-top:10px;font-size:12px;font-weight:700;letter-spacing:1px;opacity:.92;position:relative;z-index:1}
+.tc-url{font-size:10.5px;opacity:.75;word-break:break-all;margin-top:7px;position:relative;z-index:1}
+
+/* ---------- CART BAR ---------- */
+#cartBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));
+  width:min(448px,calc(100% - 28px));z-index:40;border:0;cursor:pointer;color:#fff;border-radius:19px;padding:15px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;font:inherit;
+  background:linear-gradient(135deg,#0b7a45,var(--green) 55%,#22b573);box-shadow:0 16px 36px rgba(11,122,69,.42);animation:rise .3s ease both}
+@media(min-width:900px){#cartBar{width:min(728px,calc(100% - 28px))}}
+@keyframes rise{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+#cartBar:active{transform:translateX(-50%) scale(.985)}
+.cart-left{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.cart-left b{font-size:15px}.cart-left small{font-size:10.5px;opacity:.85}
+.cart-mid{font-weight:900;font-size:15.5px}.cart-mid i{font-style:normal;display:inline-block;animation:nudge 1.2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(4px)}}
+#cartTotal{font-size:17px;font-weight:900;background:rgba(255,255,255,.22);padding:6px 12px;border-radius:11px}
+
+/* ---------- CHECKOUT SHEET ---------- */
+#sheetWrap{position:fixed;inset:0;z-index:60}
+.backdrop{position:absolute;inset:0;background:rgba(18,14,24,.58);backdrop-filter:blur(3px);animation:fade .25s ease both}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(480px,100%);max-height:93vh;overflow-y:auto;
+  background:#fff;border-radius:28px 28px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));overflow-x:hidden;
+  animation:sheetUp .38s cubic-bezier(.2,.9,.25,1) both;scrollbar-width:none}
+.sheet::-webkit-scrollbar{display:none}
+@media(min-width:900px){.sheet{width:min(640px,100%)}}
+@keyframes sheetUp{from{transform:translate(-50%,60px);opacity:.4}to{transform:translate(-50%,0);opacity:1}}
+.grab{width:46px;height:5px;border-radius:99px;background:#e2e2ea;margin:6px auto 12px}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-start}
+.sheet-head h2{margin:0;font-size:22px;font-weight:900}
+.sheet-head p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.sheet-head button{border:0;background:#f3f3f8;width:38px;height:38px;border-radius:50%;font-size:15px;cursor:pointer}
+.line{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px dashed #e7e7ef;font-size:14px}
+.line>*{min-width:0;overflow-wrap:anywhere}.two>*{min-width:0}
+.line small{color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+.bill{background:#fbfbfd;border:1.5px dashed #e3e3ec;border-radius:16px;padding:8px 15px;margin:8px 0 4px}
+.bill div{display:flex;justify-content:space-between;padding:7px 0;font-size:14px}
+.bill .grand{font-size:19px;font-weight:900;border-top:2px solid var(--ink);margin-top:5px;padding-top:11px}
+.pay-title{text-align:center;margin:20px 0 2px;font-size:17px;font-weight:900}
+.qr-frame{background:linear-gradient(160deg,#f6f0ff,#fff);border:1.5px solid #e9defc;border-radius:20px;margin-top:10px;overflow:hidden;max-width:100%}
+.success{font-size:62px;text-align:center;animation:bob 1.6s ease-in-out infinite}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;background:#1c1c28;color:#fff;
+  padding:12px 20px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:var(--shadow);max-width:calc(100vw - 32px);text-align:center;pointer-events:none}
+footer{text-align:center;color:var(--muted);padding:8px 20px 130px;font-size:12.5px;line-height:1.7}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body *{visibility:hidden}#tableCard,#tableCard *{visibility:visible}
+  #tableCard{position:absolute;left:40px;right:40px;top:40px;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+</style>
+</head>
+<body>
+<div class="phone">
+<header class="hero">
+  <div class="hero-glow a"></div><div class="hero-glow b"></div>
+  <div class="toprow">
+    <div class="logo">🍽️</div>
+    <div class="scan-pill">📱 SCAN · ORDER · PAY</div>
+    <div class="live"><span></span>MENU LIVE</div>
+  </div>
+  <h1 id="restName">Anbu Mess</h1>
+  <p class="tamil-name" id="restTamil">அன்பு மெஸ் — சுடச்சுட சாப்பாடு</p>
+  <p class="tag" id="restTag">Fresh South Indian meals, served hot.</p>
+  <div class="meta">
+    <span class="rate" id="demoBadge">★ Demo menu</span>
+    <span>⏱ Fresh &amp; hot</span>
+    <span id="tableBadge">🪑 Table —</span>
+  </div>
+  <div class="offer" id="offerBox">🎉 <b>Demo:</b> Scan, order &amp; pay from your table — no app needed</div>
+</header>
+
+<nav class="tabs" aria-label="Views">
+  <button class="tab active" data-view="menu">🍽️<small>Menu</small></button>
+  <button class="tab" data-view="tableqr">🔳<small>Table QR</small></button>
+  <button class="tab" data-view="admin">⚙️<small>Owner</small></button>
+</nav>
+
+<main>
+  <section id="view-menu" class="view active">
+    <div class="searchwrap">
+      <div class="searchbar"><span>🔍</span><input id="search" type="search" placeholder="Search dosa, தோசை, biryani, coffee…"></div>
+      <label class="vegtoggle"><span>Veg only</span><input type="checkbox" id="vegOnly"><i></i></label>
+    </div>
+    <div id="cats" class="cats"></div>
+    <div class="section-head"><h2 id="menuHeading">Recommended for you</h2><span id="itemCount"></span></div>
+    <div id="menuList"></div>
+    <p class="note" id="menuNote">Prices include packing · GST added at checkout<br>Pay only after confirming your order total 🙏</p>
+  </section>
+
+  <section id="view-tableqr" class="view">
+    <div class="card">
+      <div class="card-icon">🔳</div>
+      <h2>Print a Table QR Card</h2>
+      <p class="muted">One QR per table. Customer scans → menu opens with that table number → orders → pays by UPI on the same phone. No app needed.</p>
+      <label>Table number <input id="qrTable" type="number" min="1" value="5"></label>
+      <label>Menu page URL <input id="qrBase" type="url" placeholder="https://your-menu-site.example/"></label>
+      <button class="btn primary" id="genTableQr">Generate Table QR</button>
+      <div id="tableCard" class="table-card" hidden>
+        <div class="tc-top">🍽️</div>
+        <div class="tc-name" id="tcName">Anbu Mess</div>
+        <div class="tc-tamil">ஸ்கேன் பண்ணுங்க · ஆர்டர் பண்ணுங்க · பே பண்ணுங்க</div>
+        <div class="tc-scan">SCAN FOR MENU<br>&amp; PAYMENT</div>
+        <div id="tableQrBox" class="qrbox"></div>
+        <div class="tc-table" id="tcTable">TABLE 5</div>
+        <div class="tc-pay" id="tcPay">GPay · PhonePe · Paytm · UPI</div>
+        <div class="tc-url" id="tcUrl"></div>
+      </div>
+      <button class="btn" id="printCard" hidden>🖨️ Print this card</button>
+    </div>
+  </section>
+
+  <section id="view-admin" class="view">
+    <div class="card">
+      <div class="card-icon">🏪</div>
+      <h2>Owner Settings</h2>
+      <label>Restaurant / shop name <input id="setName"></label>
+      <label>UPI ID (VPA) <input id="setUpi" placeholder="yourname@okhdfcbank"></label>
+      <label>WhatsApp number (with 91) <input id="setWa" inputmode="tel" placeholder="919876543210"></label>
+      <label>GST % <input id="setGst" type="number" min="0" max="28" step="0.5"></label>
+      <button class="btn primary" id="saveSettings">Save settings</button>
+      <p class="muted">⚠️ Settings saved here apply to THIS device only — customers scanning a table QR will not see them. For a real shop, the shop name, UPI ID and menu must be built into the deployed page. Checkout is blocked while the placeholder UPI ID is in use.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">➕</div>
+      <h2>Add Menu Item</h2>
+      <label>Item name (English) <input id="newName" placeholder="Masala Dosa"></label>
+      <label>Item name (Tamil) <input id="newTa" placeholder="மசாலா தோசை"></label>
+      <label>Price ₹ <input id="newPrice" type="number" min="1" placeholder="90"></label>
+      <label>Category <input id="newCat" placeholder="Tiffin"></label>
+      <label>Type
+        <select id="newType"><option value="veg">🟢 Veg</option><option value="nonveg">🔴 Non-veg</option><option value="egg">🟡 Egg</option></select>
+      </label>
+      <button class="btn primary" id="addItem">Add item</button>
+      <button class="btn danger" id="resetDemo">Reset demo menu</button>
+    </div>
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <h2>Manage Menu Items</h2>
+      <p class="muted">Sold-out toggle / delete — indha device demo-ku mattum. Real client file-la menu baked-aa irukum.</p>
+      <div id="menuManager"></div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧾</div>
+      <h2>Today's Orders (this device)</h2>
+      <div id="orderLog"><p class="muted">No orders yet.</p></div>
+    </div>
+  </section>
+</main>
+
+<button id="cartBar" hidden>
+  <span class="cart-left"><b id="cartCount">0 items</b><small id="cartSub">plus taxes</small></span>
+  <span class="cart-mid">View order <i>→</i></span>
+  <span id="cartTotal">₹0</span>
+</button>
+
+<div id="sheetWrap" hidden>
+  <div class="backdrop" id="closeSheet"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Checkout">
+    <div class="grab"></div>
+    <div class="sheet-head"><div><h2>Your Order</h2><p id="sheetSub">Almost there — check &amp; pay</p></div><button id="xSheet" aria-label="Close">✕</button></div>
+    <div id="cartLines"></div>
+    <div class="two">
+      <label>Table <input id="coTable" type="number" min="1" placeholder="e.g. 5"></label>
+      <label>Name (optional) <input id="coName" placeholder="Your name"></label>
+    </div>
+    <div class="bill">
+      <div><span>Subtotal</span><b id="bSub">₹0</b></div>
+      <div><span id="bGstLabel">GST</span><b id="bGst">₹0</b></div>
+      <div class="grand"><span>To Pay</span><b id="bTotal">₹0</b></div>
+    </div>
+    <div id="payBox">
+      <h3 class="pay-title" id="payTitle">Pay by UPI</h3>
+      <div class="qr-frame"><div id="payQr" class="qrbox"></div></div>
+      <p class="muted center" id="payHint">Scan with GPay / PhonePe / Paytm — amount is pre-filled.<br>Or tap below on this phone:</p>
+      <a id="upiBtn" class="btn upi" href="#">💸 Pay with UPI App</a>
+      <p class="muted center small" id="upiText"></p>
+      <a id="waBtn" class="btn wa" href="#" target="_blank" rel="noopener">💬 Send order on WhatsApp</a>
+      <button class="btn primary big" id="paidBtn">✅ I have paid — Place order</button>
+      <p class="muted center small" id="mvpNote">MVP note: payment is confirmed manually by staff checking the UPI app/bank alert. Auto-verification needs a payment gateway (Razorpay/Cashfree) in v2.</p>
+    </div>
+    <div id="successBox" hidden>
+      <div class="success">🎉</div>
+      <h3 class="center">Order placed!</h3>
+      <p class="center" id="successText"></p>
+      <button class="btn primary" id="doneBtn">Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+<footer id="footNote">Menu QR Pay · Scan → Order → UPI Pay<br>No app, no cash-counter queue</footer>
+</div>
+<script>
+"use strict";
+/* Menu QR Pay — modern UI. Pure helpers first (unit-testable), UI below. */
+function upiLink({pa,pn,am,tn}) {
+  const q = new URLSearchParams({pa, pn, am: Number(am).toFixed(2), cu:"INR", tn: tn||"Food order"});
+  return "upi://pay?" + q.toString();
+}
+function billTotals(lines, gstPct) {
+  const sub = lines.reduce((s,l)=>s+l.price*l.qty,0);
+  const gst = Math.round(sub * gstPct) / 100;
+  return {sub, gst, total: Math.round((sub+gst)*100)/100};
+}
+function tableUrl(base, table) {
+  const u = new URL(base); u.searchParams.set("table", table); return u.toString();
+}
+function waLink(number, text) {
+  const n = String(number||"").replace(/\D/g,"");
+  return "https://wa.me/" + n + "?text=" + encodeURIComponent(text);
+}
+
+/* --- Embedded offline QR generator: byte mode, error-correction level M,
+       versions 1-10 (up to ~213 bytes: enough for UPI + table URLs).
+       No CDN, no image API: the QR is drawn as inline SVG on-device. --- */
+const QR_ECC_PER_BLOCK_M = [10,16,26,18,24,16,18,22,22,26];
+const QR_NUM_BLOCKS_M    = [ 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+function qrRawDataModules(ver){
+  let r = (16*ver+128)*ver + 64;
+  if (ver >= 2){
+    const numAlign = Math.floor(ver/7) + 2;
+    r -= (25*numAlign-10)*numAlign - 55;
+    if (ver >= 7) r -= 36;
+  }
+  return r;
+}
+function qrDataCapacity(ver){ /* data codewords */
+  return Math.floor(qrRawDataModules(ver)/8) - QR_ECC_PER_BLOCK_M[ver-1]*QR_NUM_BLOCKS_M[ver-1];
+}
+function qrUtf8(text){
+  if (typeof TextEncoder !== "undefined") return Array.from(new TextEncoder().encode(text));
+  return Array.from(unescape(encodeURIComponent(text)), c=>c.charCodeAt(0));
+}
+function qrDataCodewords(bytes, ver){
+  const capBits = qrDataCapacity(ver)*8, bits = [];
+  const push = (val,len)=>{ for(let i=len-1;i>=0;i--) bits.push((val>>>i)&1); };
+  push(0x4,4);                       /* byte mode */
+  push(bytes.length, ver<10?8:16);   /* character count */
+  bytes.forEach(b=>push(b,8));
+  push(0, Math.min(4, capBits-bits.length));       /* terminator */
+  while (bits.length % 8) bits.push(0);            /* byte align */
+  for (let pad=0xEC; bits.length<capBits; pad^=0xEC^0x11) push(pad,8);
+  const out=[];
+  for (let i=0;i<bits.length;i+=8) out.push(bits.slice(i,i+8).reduce((a,b)=>(a<<1)|b,0));
+  return out;
+}
+function qrGfMul(x,y){
+  let z=0;
+  for (let i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); if(((y>>>i)&1)!==0) z^=x; }
+  return z;
+}
+function qrEcc(data, eccLen){
+  /* Reed-Solomon generator: product of (x - alpha^i) for i=0..eccLen-1,
+     alpha=2 in GF(256)/0x11D. Coefficients highest-to-lowest, leading 1 dropped. */
+  let poly=[1], alphaPow=1;
+  for (let i=0;i<eccLen;i++){
+    const next=new Array(poly.length+1).fill(0);
+    poly.forEach((coef,j)=>{ next[j]^=coef; next[j+1]^=qrGfMul(coef,alphaPow); });
+    poly=next; alphaPow=qrGfMul(alphaPow,0x02);
+  }
+  const divisor=poly.slice(1);
+  const rem=new Array(eccLen).fill(0);
+  for (const b of data){
+    const factor=b^rem.shift(); rem.push(0);
+    divisor.forEach((coef,i)=>{ rem[i]^=qrGfMul(coef,factor); });
+  }
+  return rem;
+}
+function qrInterleaved(data, ver){
+  const numBlocks=QR_NUM_BLOCKS_M[ver-1], eccLen=QR_ECC_PER_BLOCK_M[ver-1];
+  const rawCw=Math.floor(qrRawDataModules(ver)/8);
+  const numShort=numBlocks - rawCw%numBlocks;
+  const shortLen=Math.floor(rawCw/numBlocks);
+  const blocks=[]; let k=0;
+  for (let i=0;i<numBlocks;i++){
+    const datLen=shortLen-eccLen+(i>=numShort?1:0);
+    const dat=data.slice(k,k+datLen); k+=datLen;
+    blocks.push({dat, ecc:qrEcc(dat,eccLen)});
+  }
+  const out=[]; /* interleave data codewords first, then ECC codewords */
+  const maxDat=Math.max(...blocks.map(b=>b.dat.length));
+  for (let i=0;i<maxDat;i++) blocks.forEach(b=>{ if(i<b.dat.length) out.push(b.dat[i]); });
+  for (let i=0;i<eccLen;i++) blocks.forEach(b=>out.push(b.ecc[i]));
+  return out;
+}
+function qrAlignmentPositions(ver,size){
+  if (ver===1) return [];
+  const num=Math.floor(ver/7)+2;
+  const step=Math.ceil((ver*4+4)/(num*2-2))*2;
+  const result=[6]; let pos=size-7;
+  for (let i=0;i<num-1;i++){ result.splice(1,0,pos); pos-=step; }
+  return result;
+}
+function qrMatrix(text){
+  const bytes=qrUtf8(String(text));
+  let ver=0;
+  for (let v=1;v<=10;v++){
+    if (4+(v<10?8:16)+bytes.length*8 <= qrDataCapacity(v)*8){ ver=v; break; }
+  }
+  if (!ver) throw new Error("Text too long for QR (max ~213 bytes)");
+  const size=ver*4+17;
+  const mod=Array.from({length:size},()=>new Array(size).fill(false));
+  const fn =Array.from({length:size},()=>new Array(size).fill(false));
+  const setFn=(x,y,v)=>{ if(0<=x&&x<size&&0<=y&&y<size){ mod[y][x]=!!v; fn[y][x]=true; } };
+  const getBit=(x,i)=>(x>>>i)&1;
+  /* timing + finders + alignment */
+  for (let i=0;i<size;i++){ setFn(6,i,i%2===0); setFn(i,6,i%2===0); }
+  for (const [cx,cy] of [[3,3],[size-4,3],[3,size-4]])
+    for (let dy=-4;dy<=4;dy++) for (let dx=-4;dx<=4;dx++){
+      const dist=Math.max(Math.abs(dx),Math.abs(dy));
+      setFn(cx+dx,cy+dy,dist!==2&&dist!==4);
+    }
+  const align=qrAlignmentPositions(ver,size);
+  align.forEach((cy,i)=>align.forEach((cx,j)=>{
+    if ((i===0&&j===0)||(i===0&&j===align.length-1)||(i===align.length-1&&j===0)) return;
+    for (let dy=-2;dy<=2;dy++) for (let dx=-2;dx<=2;dx++)
+      setFn(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);
+  }));
+  const drawFormat=(mask)=>{
+    const data=mask; /* ECC level M format bits = 0 */
+    let rem=data;
+    for (let i=0;i<10;i++) rem=(rem<<1)^((rem>>>9)*0x537);
+    const bits=((data<<10)|rem)^0x5412;
+    for (let i=0;i<=5;i++) setFn(8,i,getBit(bits,i));
+    setFn(8,7,getBit(bits,6)); setFn(8,8,getBit(bits,7)); setFn(7,8,getBit(bits,8));
+    for (let i=9;i<15;i++) setFn(14-i,8,getBit(bits,i));
+    for (let i=0;i<8;i++) setFn(size-1-i,8,getBit(bits,i));
+    for (let i=8;i<15;i++) setFn(8,size-15+i,getBit(bits,i));
+    setFn(8,size-8,1); /* dark module */
+  };
+  drawFormat(0); /* reserve format area */
+  if (ver>=7){
+    let rem=ver;
+    for (let i=0;i<12;i++) rem=(rem<<1)^((rem>>>11)*0x1F25);
+    const bits=(ver<<12)|rem;
+    for (let i=0;i<18;i++) setFn(size-11+i%3,Math.floor(i/3),getBit(bits,i));
+  }
+  /* place data bits (zigzag), then mask 0: flip where (x+y) even */
+  const data=qrInterleaved(qrDataCodewords(bytes,ver),ver);
+  let bitIdx=0;
+  for (let right=size-1;right>=1;right-=2){
+    if (right===6) right=5;
+    for (let vert=0;vert<size;vert++){
+      for (let j=0;j<2;j++){
+        const x=right-j, upward=((right+1)&2)===0, y=upward?size-1-vert:vert;
+        if (!fn[y][x]){
+          let bit=false;
+          if (bitIdx<data.length*8) bit=getBit(data[bitIdx>>>3],7-(bitIdx&7))!==0;
+          if ((x+y)%2===0) bit=!bit;
+          mod[y][x]=bit; bitIdx++;
+        }
+      }
+    }
+  }
+  drawFormat(0);
+  return mod;
+}
+function qrSvg(text,size=210){
+  const mod=qrMatrix(text), n=mod.length, dim=n+8; /* 4-module quiet zone */
+  let d="";
+  mod.forEach((row,y)=>row.forEach((dark,x)=>{ if(dark) d+=`M${x+4} ${y+4}h1v1h-1z`; }));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${dim} ${dim}" role="img" aria-label="QR code" shape-rendering="crispEdges"><rect width="${dim}" height="${dim}" fill="#fff"/><path d="${d}" fill="#111"/></svg>`;
+}
+if (typeof module !== "undefined") module.exports = {upiLink, billTotals, tableUrl, waLink, qrMatrix, qrSvg};
+
+if (typeof document !== "undefined") {
+/* ===== BAKED CLIENT CONFIG (per-client deployment) =====
+   Real shop-ku: locked:true aaki name/tamilName/tagline/upi/wa/gst/menu
+   set pannunga (build-client.py idha automatic-aa seiyum).
+   locked=true na localStorage settings/menu IGNORE aagum — customer
+   phone-la shop-oda real UPI/menu dhaan varum, price tamper localStorage
+   vazhiya mudiyaadhu. locked=false = demo mode. */
+const SHOP_CONFIG = {
+  locked: false,
+  name: "Anbu Mess",
+  tamilName: "அன்பு மெஸ் — சுடச்சுட சாப்பாடு",
+  tagline: "Fresh South Indian meals, served hot.",
+  upi: "",
+  wa: "",
+  gst: 5,
+  taxLabel: "GST",
+  currency: "₹",
+  currencyCode: "INR",
+  locale: "en-IN",
+  paymentLink: "",
+  backend: false,
+  backendUrl: "",
+  shopId: "demo",
+  menu: null
+};
+const DEMO = [
+ {id:1,name:"Idli (2 pc) + Sambar",ta:"இட்லி + சாம்பார்",price:50,mrp:60,cat:"Tiffin",type:"veg",emoji:"🍥",desc:"Soft idlis, sambar, coconut chutney",rating:4.7,mins:10,pop:true,grad:"linear-gradient(140deg,#ffe9c9,#ffd29d)"},
+ {id:2,name:"Masala Dosa",ta:"மசாலா தோசை",price:90,mrp:110,cat:"Tiffin",type:"veg",emoji:"🥞",desc:"Crispy dosa, potato masala, chutney & sambar",rating:4.9,mins:12,pop:true,grad:"linear-gradient(140deg,#ffe3c2,#ffb26b)"},
+ {id:3,name:"Pongal + Vadai",ta:"பொங்கல் + வடை",price:80,cat:"Tiffin",type:"veg",emoji:"🍚",desc:"Ghee pongal, medhu vadai, coconut chutney",rating:4.6,mins:10,grad:"linear-gradient(140deg,#fff3c9,#ffe08a)"},
+ {id:4,name:"Meals (Full)",ta:"முழு சாப்பாடு",price:140,mrp:160,cat:"Meals",type:"veg",emoji:"🍱",desc:"Rice, sambar, rasam, poriyal, appalam, sweet",rating:4.8,mins:15,pop:true,grad:"linear-gradient(140deg,#d9f2d0,#a8dd97)"},
+ {id:5,name:"Chicken Biryani",ta:"சிக்கன் பிரியாணி",price:220,mrp:260,cat:"Biryani",type:"nonveg",emoji:"🍗",desc:"Seeraga samba, raita, brinjal curry",rating:4.9,mins:20,pop:true,grad:"linear-gradient(140deg,#ffd9c9,#ffab8a)"},
+ {id:6,name:"Mutton Biryani",ta:"மட்டன் பிரியாணி",price:320,cat:"Biryani",type:"nonveg",emoji:"🍖",desc:"Slow-cooked mutton, seeraga samba rice",rating:4.8,mins:25,grad:"linear-gradient(140deg,#f3d9c9,#d9a37e)"},
+ {id:7,name:"Egg Fried Rice",ta:"முட்டை ஃப்ரைட் ரைஸ்",price:130,cat:"Chinese",type:"egg",emoji:"🍳",desc:"Wok-tossed, spring onion, pepper",rating:4.5,mins:15,grad:"linear-gradient(140deg,#fff0c9,#ffd97a)"},
+ {id:8,name:"Chicken 65",ta:"சிக்கன் 65",price:190,mrp:220,cat:"Starters",type:"nonveg",emoji:"🌶️",desc:"Spicy, curry leaves, lemon wedge",rating:4.7,mins:15,pop:true,grad:"linear-gradient(140deg,#ffd2d2,#ff9d9d)"},
+ {id:9,name:"Paneer Butter Masala",ta:"பன்னீர் பட்டர் மசாலா",price:210,cat:"Starters",type:"veg",emoji:"🧀",desc:"Creamy tomato gravy, kasuri methi",rating:4.6,mins:18,grad:"linear-gradient(140deg,#ffe8c9,#ffc98a)"},
+ {id:10,name:"Filter Coffee",ta:"ஃபில்டர் காபி",price:40,cat:"Beverages",type:"veg",emoji:"☕",desc:"Degree coffee, davara set",rating:4.9,mins:5,pop:true,grad:"linear-gradient(140deg,#ecd9c9,#c9a37e)"},
+ {id:11,name:"Fresh Lime Soda",ta:"எலுமிச்சை சோடா",price:60,cat:"Beverages",type:"veg",emoji:"🍋",desc:"Sweet / salt / mixed",rating:4.5,mins:5,grad:"linear-gradient(140deg,#f2f7c9,#d9e88a)"},
+ {id:12,name:"Gulab Jamun (2 pc)",ta:"குலாப் ஜாமுன்",price:60,cat:"Desserts",type:"veg",emoji:"🍮",desc:"Warm, rose syrup",rating:4.7,mins:5,grad:"linear-gradient(140deg,#ffe0ec,#ffb3cd)"},
+];
+const CAT_EMOJI = {All:"🍽️",Tiffin:"🥞",Meals:"🍱",Biryani:"🍗",Chinese:"🍜",Starters:"🌶️",Beverages:"☕",Desserts:"🍮",Specials:"⭐"};
+const $ = s => document.querySelector(s);
+const store = {
+  get(k,d){ try{return JSON.parse(localStorage.getItem(k)) ?? d}catch{return d} },
+  set(k,v){ try{localStorage.setItem(k, JSON.stringify(v))}catch(e){} }
+};
+let settings = SHOP_CONFIG.locked
+  ? {name:SHOP_CONFIG.name, upi:SHOP_CONFIG.upi||"yourname@upi", gst:SHOP_CONFIG.gst, wa:SHOP_CONFIG.wa}
+  : store.get("mqp_settings", {name:"Anbu Mess", upi:"yourname@upi", gst:5, wa:""});
+if (!settings || typeof settings!=="object" || Array.isArray(settings)) settings={name:"Anbu Mess",upi:"yourname@upi",gst:5,wa:""};
+const trunc=(v,n)=>Array.from(String(v??"")).slice(0,n).join("");
+let safeLocale=String(SHOP_CONFIG.locale||"en-IN").slice(0,12);
+try{new Intl.NumberFormat(safeLocale)}catch(e){safeLocale="en-IN"}
+settings={name:trunc(settings.name||(SHOP_CONFIG.locked?"Restaurant":"Anbu Mess"),60),upi:String(settings.upi||"yourname@upi").trim(),
+  gst:Math.min(28,Math.max(0,Number(settings.gst)||0)),wa:String(settings.wa||"").replace(/\D/g,""),
+  taxLabel:String(SHOP_CONFIG.taxLabel||"GST").slice(0,20),
+  currency:String(SHOP_CONFIG.currency||"₹").slice(0,4),
+  currencyCode:String(SHOP_CONFIG.currencyCode||"INR").slice(0,3),
+  locale:safeLocale,
+  paymentLink:String(SHOP_CONFIG.paymentLink||"").trim(),
+  backend:!!SHOP_CONFIG.backend,
+  backendUrl:String(SHOP_CONFIG.backendUrl||"").replace(/\/$/,"")};
+const cleanItem=(m,i)=>{ if(!m||typeof m!=="object") return null;
+  const price=Number(m.price); if(!Number.isFinite(price)||price<=0||price>100000) return null;
+  return {id:Number.isFinite(Number(m.id))?Number(m.id):9000+i,name:trunc(m.name||"Item",80),
+   ta:trunc(m.ta||"",80),price,cat:trunc(m.cat||"Specials",40),
+   type:["veg","nonveg","egg"].includes(m.type)?m.type:"veg",emoji:trunc(m.emoji||"🍽️",4),
+   desc:trunc(m.desc||"",160),rating:Math.round(Math.min(5,Math.max(0,Number(m.rating)||0))*10)/10||undefined,
+   mins:Math.round(Math.min(180,Math.max(0,Number(m.mins)||0)))||undefined,pop:!!m.pop,
+   mrp:Number(m.mrp)>price?Number(m.mrp):undefined,soldOut:!!m.soldOut,
+   grad:/^linear-gradient\([#0-9a-zA-Z,%\s.-]+\)$/.test(m.grad||"")?m.grad:"linear-gradient(140deg,#ffe9c9,#ffd29d)"}; };
+let menu = SHOP_CONFIG.locked ? (SHOP_CONFIG.menu || DEMO) : store.get("mqp_menu", DEMO);
+menu = Array.isArray(menu) ? menu.map(cleanItem).filter(Boolean) : [];
+{const seen=new Set(); menu.forEach((m,i)=>{ if(seen.has(m.id)) m.id=9000+i; seen.add(m.id); });}
+if (!menu.length && !SHOP_CONFIG.locked) menu = DEMO;
+let cart = {}, activeCat = "All";
+const params = new URLSearchParams(location.search);
+let table = /^\d{1,4}$/.test(params.get("table")||"") ? params.get("table") : "";
+const tableSig = /^[a-f0-9]{32,64}$/.test(params.get("sig")||"") ? params.get("sig") : "";
+let backendOrder=null, backendToken="", statusTimer=null;
+const inr = n => settings.currency + Number(n).toLocaleString(settings.locale,{maximumFractionDigits:2});
+const catEmoji = c => Object.prototype.hasOwnProperty.call(CAT_EMOJI,c) ? CAT_EMOJI[c] : "🍽️";
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let toastTimer;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true,2200); }
+
+function renderHead(){
+  $("#restName").textContent = settings.name;
+  $("#restTamil").textContent = SHOP_CONFIG.tamilName||""; $("#restTamil").hidden = !SHOP_CONFIG.tamilName;
+  $("#restTag").textContent = SHOP_CONFIG.tagline||""; $("#restTag").hidden = !SHOP_CONFIG.tagline;
+  $("#demoBadge").hidden = !!SHOP_CONFIG.locked; $("#offerBox").hidden = !!SHOP_CONFIG.locked;
+  $("#menuNote").innerHTML = `Prices include packing · ${esc(settings.taxLabel)} added at checkout<br>Pay only after confirming your order total 🙏`;
+  $("#tcPay").textContent = settings.paymentLink ? "Scan · Order · Pay Online" : "GPay · PhonePe · Paytm · UPI";
+  $("#footNote").innerHTML = settings.paymentLink ? "Menu QR Pay · Scan → Order → Pay Online<br>No app, no cash-counter queue" : "Menu QR Pay · Scan → Order → UPI Pay<br>No app, no cash-counter queue";
+  $("#tcName").textContent = settings.name;
+  $("#tableBadge").textContent = table ? "🪑 Table " + table : "🪑 Takeaway / Counter";
+  document.title = settings.name + " — Menu & Pay";
+}
+function renderCats(){
+  const cats = ["All", ...new Set(menu.map(m=>m.cat))];
+  $("#cats").innerHTML = cats.map(c=>
+    `<button class="cat ${c===activeCat?"active":""}" data-cat="${esc(c)}"><span class="ce">${catEmoji(c)}</span>${esc(c)}</button>`).join("");
+  document.querySelectorAll(".cat").forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat;renderCats();renderMenu();});
+}
+function renderMenu(){
+  const q = $("#search").value.trim().toLowerCase();
+  const vegOnly = $("#vegOnly").checked;
+  const items = menu.filter(m =>
+    (activeCat==="All"||m.cat===activeCat) &&
+    (!vegOnly || m.type==="veg") &&
+    (m.name.toLowerCase().includes(q) || (m.ta||"").includes(q) || (m.desc||"").toLowerCase().includes(q)));
+  $("#menuHeading").textContent = activeCat==="All" ? "Recommended for you" : activeCat;
+  $("#itemCount").textContent = items.length + (items.length===1?" item":" items");
+  const groups = new Map();
+  items.forEach(m=>{ if(!groups.has(m.cat)) groups.set(m.cat,[]); groups.get(m.cat).push(m); });
+  $("#menuList").innerHTML = [...groups.entries()].map(([cat,arr])=>
+    `<h2 class="cat-title">${catEmoji(cat)} ${esc(cat)}</h2>` + arr.map((m,i)=>`
+    <article class="item ${m.soldOut?"soldout":""}" style="animation-delay:${Math.min(i*50,300)}ms">
+      <div class="thumb" style="background:${m.grad||"linear-gradient(140deg,#ffe9c9,#ffd29d)"}">
+        ${m.pop?`<span class="ribbon">★ BESTSELLER</span>`:""}<span class="food">${esc(m.emoji||"🍽️")}</span>
+      </div>
+      <div class="item-body">
+        <h3><span class="dot ${m.type}"></span><span>${esc(m.name)}</span></h3>
+        ${m.ta?`<div class="ta">${esc(m.ta)}</div>`:""}
+        <p>${esc(m.desc||"")}</p>
+        <div class="facts">${m.rating?`<span class="r">★ ${m.rating}</span>`:""}${m.mins?`<span>⏱ ${m.mins} min</span>`:""}<span>${m.type==="veg"?"Pure Veg":m.type==="egg"?"Egg":"Non-veg"}</span></div>
+      </div>
+      <div class="price-row">
+        <div class="price">${inr(m.price)}${m.mrp?`<small>${inr(m.mrp)}</small>`:""}</div>
+        ${m.soldOut
+          ? `<button class="sold-badge" disabled>SOLD OUT</button>`
+          : cart[m.id]
+          ? `<div class="qty"><button onclick="chg(${m.id},-1)" aria-label="Remove one">−</button><b>${cart[m.id]}</b><button onclick="chg(${m.id},1)" aria-label="Add one">+</button></div>`
+          : `<button class="addbtn" onclick="chg(${m.id},1)">ADD<small>+ ADD ITEM</small></button>`}
+      </div>
+    </article>`).join("")).join("")
+    || `<div class="empty"><div class="big">🔍</div><p>No items found.<br>Try another search or category.</p></div>`;
+  renderCartBar();
+}
+window.chg = (id,d)=>{
+  const item=menu.find(x=>x.id==id); if(!item) return;
+  if(d>0 && item.soldOut) return toast("⚠️ Indha item sold out");
+  if(d>0 && (cart[id]||0)>=20) return toast("⚠️ Max 20 per item");
+  cart[id]=Math.min(20,(cart[id]||0)+d); if(cart[id]<=0) delete cart[id];
+  if(d>0){ const m=menu.find(x=>x.id==id); if(m) toast(`✅ ${m.name} added`); }
+  renderMenu(); if(!$("#sheetWrap").hidden) renderCheckout();
+};
+function cartLines(){ return Object.entries(cart).map(([id,qty])=>({...menu.find(m=>m.id==id), qty})).filter(l=>l.name); }
+function renderCartBar(){
+  const lines = cartLines(), n = lines.reduce((s,l)=>s+l.qty,0), t = billTotals(lines, settings.gst);
+  $("#cartBar").hidden = n===0;
+  $("#cartCount").textContent = n + (n===1?" item":" items");
+  $("#cartSub").textContent = settings.gst ? `incl. ${settings.gst}% ${settings.taxLabel}` : `no ${settings.taxLabel}`;
+  $("#cartTotal").textContent = inr(t.total);
+}
+function makeQr(el, text, size=210){
+  try { el.innerHTML = qrSvg(text, size); }
+  catch(e){ el.innerHTML = `<div class="qr-fallback">⚠️ QR create panna mudiyala.<br>Indha link-a use pannunga:<br><span>${esc(text)}</span></div>`; }
+}
+function orderText(lines,t,tbl,custName){
+  return [`🍽️ *${settings.name} — New Order*`, `🪑 Table: ${tbl}`, ...(custName?[`👤 Name: ${custName}`]:[]),
+    ...lines.map(l=>`• ${l.name}${l.ta?" ("+l.ta+")":""} × ${l.qty} — ${inr(l.price*l.qty)}`),
+    `🧾 Total (incl. ${settings.taxLabel}): *${inr(t.total)}*`, `💸 Payment: UPI to ${settings.upi} (staff: please verify receipt)`].join("\n");
+}
+function renderCheckout(){
+  const lines = cartLines(), t = billTotals(lines, settings.gst);
+  $("#cartLines").innerHTML = lines.map(l=>
+    `<div class="line"><span><b>${esc(l.name)}</b>${l.ta?`<br><small>${esc(l.ta)}</small>`:""}<br><small>${inr(l.price)} × ${l.qty}</small></span><span style="display:flex;align-items:center;gap:8px"><button type="button" onclick="chg(${l.id},-1)" aria-label="Remove one" style="width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:900;cursor:pointer">−</button><b>${l.qty}</b><button type="button" onclick="chg(${l.id},1)" aria-label="Add one" style="width:30px;height:30px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:900;cursor:pointer">+</button><b>${inr(l.price*l.qty)}</b></span></div>`).join("")
+    || `<p class="muted">Cart is empty.</p>`;
+  $("#bSub").textContent = inr(t.sub);
+  $("#bGstLabel").textContent = `${settings.taxLabel} (${settings.gst}%)`;
+  $("#bGst").textContent = inr(t.gst);
+  $("#bTotal").textContent = inr(backendOrder ? backendOrder.total : t.total);
+  const tbl = /^\d{1,4}$/.test($("#coTable").value) ? $("#coTable").value : "";
+  const custName = trunc($("#coName").value.trim(),40);
+  const upiOk = /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(settings.upi) && settings.upi!=="yourname@upi";
+  const linkOk = /^https:\/\//.test(settings.paymentLink) && settings.paymentLink.includes("{amount}");
+  const payOk = (upiOk||linkOk) && t.total>0 && lines.length>0 && !!tbl;
+  $("#upiBtn").style.opacity = payOk?"1":".45";
+  $("#upiBtn").style.pointerEvents = payOk?"auto":"none";
+  $("#paidBtn").disabled = !payOk;
+  $("#paidBtn").style.opacity = payOk?"1":".45";
+  if(!tbl) $("#upiText").textContent = "🪑 Table number podunga — approm dhaan pay panna mudiyum.";
+  else if(!upiOk && !linkOk) $("#upiText").textContent = "⚠️ Demo mode: owner must set a real UPI ID before payments can be taken.";
+  const payTotal = backendOrder ? backendOrder.total : t.total;
+  const link = linkOk
+    ? settings.paymentLink.replaceAll("{amount}", Number(payTotal).toFixed(2)).replaceAll("{currency}", settings.currencyCode)
+    : upiLink({pa:settings.upi, pn:settings.name, am:payTotal, tn:(backendOrder?backendOrder.id+" ":"")+"Table "+tbl+" food order"});
+  $("#upiBtn").href = link;
+  if(linkOk){ $("#upiBtn").target="_blank"; $("#upiBtn").rel="noopener"; }
+  $("#upiBtn").textContent = linkOk ? `💸 Pay ${inr(payTotal)} Online` : `💸 Pay ${inr(payTotal)} with UPI App`;
+  if(linkOk) $("#upiText").textContent = "Secure payment link — amount pre-filled.";
+  else if(upiOk) $("#upiText").textContent = "Paying to: " + settings.upi;
+  $("#payTitle").textContent = linkOk ? "Pay Online" : "Pay by UPI";
+  $("#payHint").innerHTML = linkOk ? "Scan the QR or tap below — amount is pre-filled." : "Scan with GPay / PhonePe / Paytm — amount is pre-filled.<br>Or tap below on this phone:";
+  $("#paidBtn").textContent = settings.backend
+    ? (backendOrder ? "✅ I have paid — Notify staff" : "🧾 Place order (server bill)")
+    : "✅ I have paid — Place order";
+  const wa = $("#waBtn");
+  if (settings.wa.length>=10 && settings.wa.length<=15) { wa.href = waLink(settings.wa, orderText(lines,t,tbl||"-",custName)); wa.textContent = "💬 Send order on WhatsApp"; }
+  else { wa.href = "#"; wa.textContent = "💬 WhatsApp order (owner: set number)"; }
+  if(payOk) makeQr($("#payQr"), link);
+  else $("#payQr").innerHTML = `<div class="qr-fallback">⚠️ ${!tbl?"Table number podunga":"Demo mode"}<br><span>${!tbl?"Table number potta dhaan payment QR varum.":"Real shop payment set pannina dhaan payment QR varum."}</span></div>`;
+}
+$("#waBtn").addEventListener("click", e=>{
+  if(!(settings.wa.length>=10 && settings.wa.length<=15)){ e.preventDefault(); toast("⚙️ Owner tab-la WhatsApp number set pannunga"); }
+  else if(!/^\d{1,4}$/.test($("#coTable").value)){ e.preventDefault(); toast("🪑 Table number podunga"); }
+});
+$("#cartBar").onclick = ()=>{ $("#coTable").value = table; if(table){ $("#coTable").readOnly=true; $("#coTable").title="Table QR-la irundhu vandhadhu"; }
+  setTimeout(()=>$("#xSheet").focus(),60); $("#payBox").hidden=false; $("#successBox").hidden=true; $("#sheetWrap").hidden=false; document.body.style.overflow="hidden"; renderCheckout(); };
+const closeSheet = ()=>{ $("#sheetWrap").hidden = true; document.body.style.overflow=""; };
+$("#closeSheet").onclick = closeSheet; $("#xSheet").onclick = closeSheet;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#sheetWrap").hidden) closeSheet(); });
+$("#coTable").oninput = renderCheckout; $("#coName").oninput = renderCheckout;
+async function backendPlaceOrder(lines){
+  const r = await fetch(settings.backendUrl + "/api/orders", {method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({table:$("#coTable").value||table, sig:tableSig,
+      name:$("#coName").value, items:lines.map(l=>({id:l.id,qty:l.qty}))})});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error||("Server error "+r.status));
+  backendOrder=j.order; backendToken=j.customerToken;
+  if(j.razorpay) openRazorpay(j.razorpay);
+  renderCheckout(); pollOrderStatus();
+  toast("🧾 Order "+backendOrder.id+" created — server total "+inr(backendOrder.total));
+}
+function openRazorpay(rz){
+  const start=()=>{ const co=new window.Razorpay({key:rz.keyId,order_id:rz.orderId,
+    amount:rz.amountPaise,currency:rz.currency,name:settings.name,
+    handler:()=>{toast("💸 Payment done — verifying…");pollOrderStatus();}});
+    co.open(); };
+  if(window.Razorpay) return start();
+  const sc=document.createElement("script");
+  sc.src="https://checkout.razorpay.com/v1/checkout.js";
+  sc.onload=start; sc.onerror=()=>toast("⚠️ Payment page load aagala — UPI QR use pannunga");
+  document.head.appendChild(sc);
+}
+function pollOrderStatus(){
+  clearInterval(statusTimer); if(!backendOrder) return;
+  const check=async()=>{ try{
+    const r=await fetch(settings.backendUrl+"/api/orders?id="+encodeURIComponent(backendOrder.id)+
+      "&token="+encodeURIComponent(backendToken));
+    const j=await r.json(); if(!r.ok) return;
+    backendOrder=j.order;
+    if(["paid_verified","preparing","served"].includes(backendOrder.status)){
+      clearInterval(statusTimer);
+      $("#payBox").hidden=true; $("#successBox").hidden=false;
+      $("#successText").innerHTML=`Order <b>${esc(backendOrder.id)}</b> · Table <b>${esc(backendOrder.table)}</b><br>`+
+        `Total: <b>${inr(backendOrder.total)}</b><br>✅ Payment verified — kitchen preparing. 🙏`;
+      cart={}; renderMenu();
+    } else if(backendOrder.status==="cancelled"){ clearInterval(statusTimer);
+      toast("⚠️ Order cancelled — staff kitta kelunga"); }
+  }catch(e){} };
+  check(); statusTimer=setInterval(check,5000);
+}
+$("#paidBtn").onclick = async ()=>{
+  const lines = cartLines(); if(!lines.length) return;
+  if(settings.backend && !backendOrder){
+    $("#paidBtn").disabled=true;
+    try{ await backendPlaceOrder(lines); }
+    catch(e){ toast("⚠️ "+e.message); }
+    $("#paidBtn").disabled=false; return;
+  }
+  if(settings.backend && backendOrder){
+    try{
+      const r=await fetch(settings.backendUrl+"/api/orders",{method:"PATCH",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({action:"claim",id:backendOrder.id,token:backendToken})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(j.error||"Server error");
+      backendOrder=j.order; pollOrderStatus();
+      toast("📣 Staff-ku notify panniten — payment verify pannuvanga");
+    }catch(e){ toast("⚠️ "+e.message); }
+    return;
+  }
+  const t = billTotals(lines, settings.gst);
+  const order = {id:"ORD"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase(), table:$("#coTable").value||table||"-",
+    name:$("#coName").value, items:lines.map(l=>`${l.name}×${l.qty}`).join(", "),
+    total:t.total, at:new Date().toLocaleString("en-IN"), status:"Awaiting staff payment verification"};
+  let log = store.get("mqp_orders",[]); if(!Array.isArray(log)) log=[]; log.unshift(order); store.set("mqp_orders",log.slice(0,100));
+  $("#payBox").hidden = true; $("#successBox").hidden = false;
+  $("#successText").innerHTML = `Order <b>${esc(order.id)}</b> · Table <b>${esc(order.table)}</b>${order.name?` · ${esc(order.name)}`:""}<br>${esc(order.items)}<br>Total: <b>${inr(order.total)}</b><br>Show this screen to staff — payment is confirmed only after staff verify the UPI receipt. 🙏`;
+  cart = {}; renderMenu(); renderOrders();
+};
+$("#doneBtn").onclick = closeSheet;
+$("#search").oninput = renderMenu;
+$("#vegOnly").onchange = renderMenu;
+
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active", v.id==="view-"+b.dataset.view));
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+/* Table QR */
+$("#qrBase").value = location.href.split("?")[0].split("#")[0];
+$("#genTableQr").onclick = async ()=>{
+  const tbl = String(Math.max(1,Math.min(999,parseInt($("#qrTable").value,10)||1))); $("#qrTable").value = tbl;
+  let url;
+  try{ url = tableUrl($("#qrBase").value || location.href, tbl);
+    if(!/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.)/.test(url)) throw new Error("https needed");
+  }catch(e){ return toast("⚠️ Valid https menu URL podunga (example: https://menu-qr-pay.vercel.app/)"); }
+  if(settings.backend){
+    const kk = prompt("Signed table QR-ku kitchen key podunga (cancel = unsigned QR):");
+    if(kk){ try{
+      const r=await fetch(settings.backendUrl+"/api/table-token",{method:"POST",
+        headers:{"Content-Type":"application/json","x-kitchen-key":kk},
+        body:JSON.stringify({table:tbl})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(j.error||"token failed");
+      url += (url.includes("?")?"&":"?") + "sig=" + j.sig;
+    }catch(e){ return toast("⚠️ "+e.message); } }
+  }
+  $("#tableCard").hidden = false; $("#printCard").hidden = false;
+  $("#tcTable").textContent = "TABLE " + tbl;
+  $("#tcUrl").textContent = url;
+  makeQr($("#tableQrBox"), url, 230);
+  $("#tableCard").scrollIntoView({behavior:"smooth",block:"center"});
+};
+$("#printCard").onclick = ()=>window.print();
+
+/* Admin */
+function fillSettings(){ $("#setName").value=settings.name; $("#setUpi").value=settings.upi; $("#setWa").value=settings.wa||""; $("#setGst").value=settings.gst; }
+$("#saveSettings").onclick = ()=>{ if(SHOP_CONFIG.locked) return toast("🔒 Client file — settings baked, change panna mudiyaadhu");
+  const upi=$("#setUpi").value.trim(), wa=$("#setWa").value.replace(/\D/g,""), gst=Number($("#setGst").value);
+  if(upi && !/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(upi)) return toast("⚠️ Valid UPI ID podunga (example: name@okhdfcbank)");
+  if(wa && (wa.length<10||wa.length>15)) return toast("⚠️ WhatsApp number country code-oda podunga (example: 919876543210)");
+  if(!Number.isFinite(gst)||gst<0||gst>28) return toast("⚠️ GST 0–28% kulla podunga");
+  settings = {...settings, name:trunc($("#setName").value.trim(),60)||"Restaurant", upi:upi||"yourname@upi", wa, gst};
+  store.set("mqp_settings",settings); renderHead(); renderMenu(); toast("✅ Settings saved");
+};
+$("#addItem").onclick = ()=>{ if(SHOP_CONFIG.locked) return toast("🔒 Client file — menu baked");
+  const name=$("#newName").value.trim(), price=Number($("#newPrice").value);
+  if(!name||!Number.isFinite(price)||price<=0||price>100000) return toast("⚠️ Item name + valid price (₹1–₹1,00,000) needed");
+  menu.push({id:Date.now(),name,ta:$("#newTa").value.trim(),price,cat:$("#newCat").value.trim()||"Specials",
+    type:$("#newType").value,emoji:"🍽️",desc:"",grad:"linear-gradient(140deg,#ffe9c9,#ffd29d)"});
+  store.set("mqp_menu",menu); ["#newName","#newTa","#newPrice"].forEach(x=>$(x).value=""); renderCats(); renderMenu(); renderMenuManager(); toast("✅ Item added");
+};
+$("#resetDemo").onclick = ()=>{ if(SHOP_CONFIG.locked) return toast("🔒 Client file — menu baked"); if(!confirm("Demo menu reset pannalama? Owner add panna items pogum.")) return; menu=DEMO; store.set("mqp_menu",menu); cart={}; activeCat="All"; renderCats(); renderMenu(); renderMenuManager(); toast("↺ Demo menu restored"); };
+function renderOrders(){ if(!$("#orderLog")) return;
+  let log = store.get("mqp_orders",[]); if(!Array.isArray(log)) log=[];
+  log = log.filter(o=>o && typeof o==="object");
+  $("#orderLog").innerHTML = log.length ? log.slice(0,20).map(o=>
+    `<div class="line"><span><b>${esc(o.id)}</b> · Table ${esc(o.table)}${o.name?` · ${esc(o.name)}`:""}<br><small>${esc(o.items)}<br>${esc(o.at)}</small></span><b>${inr(Number(o.total)||0)}</b></div>`).join("")
+    : `<p class="muted">No orders yet.</p>`;
+}
+function renderMenuManager(){ const el=$("#menuManager"); if(!el) return;
+  el.innerHTML = menu.map(m=>`<div class="line"><span><b>${esc(m.name)}</b><br><small>${inr(m.price)} · ${esc(m.cat)}${m.soldOut?" · SOLD OUT":""}</small></span>
+    <span><button class="btn" style="display:inline-block;width:auto;padding:8px 12px;margin:0" onclick="toggleSold(${m.id})">${m.soldOut?"Available":"Sold out"}</button>
+    <button class="btn danger" style="display:inline-block;width:auto;padding:8px 12px;margin:0" onclick="delItem(${m.id})">Delete</button></span></div>`).join("");
+}
+window.toggleSold=id=>{ if(SHOP_CONFIG.locked) return toast("🔒 Client file — menu baked");
+  const m=menu.find(x=>x.id==id); if(m){ m.soldOut=!m.soldOut; if(m.soldOut) delete cart[id];
+  store.set("mqp_menu",menu); renderMenu(); renderMenuManager(); } };
+window.delItem=id=>{ if(SHOP_CONFIG.locked) return toast("🔒 Client file — menu baked"); if(!confirm("Indha item delete pannalama?")) return;
+  menu=menu.filter(x=>x.id!=id); delete cart[id]; store.set("mqp_menu",menu);
+  renderCats(); renderMenu(); renderMenuManager(); toast("🗑️ Item deleted"); };
+if((table || SHOP_CONFIG.locked) && !params.get("owner")){
+  document.querySelectorAll('.tab[data-view="tableqr"],.tab[data-view="admin"]').forEach(b=>b.remove());
+  $("#view-tableqr").remove(); $("#view-admin").remove();
+}
+renderHead(); renderCats(); renderMenu(); if($("#view-admin")){fillSettings(); renderOrders(); renderMenuManager();}
+if(settings.backend){
+  fetch(settings.backendUrl+"/api/menu").then(r=>r.ok?r.json():Promise.reject(new Error("menu "+r.status)))
+  .then(j=>{
+    if(Array.isArray(j.menu)&&j.menu.length){ menu=j.menu.map(cleanItem).filter(Boolean); }
+    if(j.shop){ settings={...settings,name:j.shop.name||settings.name,upi:j.shop.upi||settings.upi,
+      wa:j.shop.wa||settings.wa,gst:Number(j.shop.gst??settings.gst),
+      taxLabel:j.shop.taxLabel||settings.taxLabel,currency:j.shop.currency||settings.currency,
+      currencyCode:j.shop.currencyCode||settings.currencyCode,
+      paymentLink:j.shop.paymentLink||settings.paymentLink}; }
+    $("#mvpNote").textContent = j.gateway==="razorpay"
+      ? "Payment auto-verified by gateway webhook. Kitchen dashboard-la order live-aa varum."
+      : "Order server-la save aagum. Staff UPI receipt verify panni kitchen dashboard-la confirm pannuvanga.";
+    cart={}; renderHead(); renderCats(); renderMenu();
+  }).catch(e=>toast("⚠️ Server menu load aagala — baked menu use panren"));
+}
+}
+
+</script>
+</body>
+</html>
