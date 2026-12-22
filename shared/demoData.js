@@ -2,7 +2,7 @@ export const DEFAULT_RESTAURANT = {
   name: 'Anbu Mess',
   tamilSubtitle: 'அன்பு மெஸ் · சுடச்சுட சாப்பாடு',
   tagline: 'Fresh South Indian meals, served hot.',
-  upiId: 'anbumess@okhdfcbank',
+  upiId: 'gunahacker7-4@okaxis',
   gstPct: 5,
   isOpen: true,
   prepTime: '15-20 min',

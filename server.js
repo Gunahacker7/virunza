@@ -100,9 +100,17 @@ async function ensureSeeded() {
       });
     } else {
       const cur = restSnap.data() || {};
+      const patch = {};
       if (typeof cur.tamilSubtitle === 'string' && /^krishna\b/i.test(cur.tamilSubtitle.trim())) {
-        const fixed = cur.tamilSubtitle.trim().replace(/^krishna\b/i, 'கிருஷ்ணா');
-        await RESTAURANT_REF.set({ tamilSubtitle: fixed, updatedAt: now }, { merge: true });
+        patch.tamilSubtitle = cur.tamilSubtitle.trim().replace(/^krishna\b/i, 'கிருஷ்ணா');
+      }
+      const curUpi = typeof cur.upiId === 'string' ? cur.upiId.trim().toLowerCase() : '';
+      if (!curUpi || curUpi === 'anbumess@okhdfcbank' || curUpi === 'krishnamess@okhdfcbank' || curUpi === 'yourname@upi') {
+        patch.upiId = 'gunahacker7-4@okaxis';
+      }
+      if (Object.keys(patch).length > 0) {
+        patch.updatedAt = now;
+        await RESTAURANT_REF.set(patch, { merge: true });
       }
     }
     const menuSnap = await MENU_COL.limit(1).get();
