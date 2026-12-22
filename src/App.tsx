@@ -5,17 +5,22 @@ import { TableQrView } from './components/TableQrView';
 import { OwnerView } from './components/OwnerView';
 import { CheckoutSheet } from './components/CheckoutSheet';
 import { LandingPage } from './components/LandingPage';
+import { HotelDemoView } from './components/HotelDemoView';
 import { fetchPublicStore } from './lib/api';
 import { billTotals, formatInr } from '../shared/pricing.js';
 import { DEFAULT_RESTAURANT } from '../shared/demoData.js';
 import type { ActiveTab, MenuItem, OrderRecord, RestaurantSettings } from './types';
 
+function detectRouteMode(): 'app' | 'landing' | 'hotel' {
+  if (typeof window === 'undefined') return 'app';
+  const p = window.location.pathname.replace(/\/+$/, '');
+  if (p === '/for-restaurants' || p === '/pricing' || p === '/sell') return 'landing';
+  if (p === '/hotel-demo' || p === '/hotel') return 'hotel';
+  return 'app';
+}
+
 export function App() {
-  const [showLanding, setShowLanding] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const p = window.location.pathname.replace(/\/+$/, '');
-    return p === '/for-restaurants' || p === '/pricing' || p === '/sell';
-  });
+  const [routeMode, setRouteMode] = useState<'app' | 'landing' | 'hotel'>(detectRouteMode);
   const [activeTab, setActiveTab] = useState<ActiveTab>('menu');
   const [restaurant, setRestaurant] = useState<RestaurantSettings>(DEFAULT_RESTAURANT);
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
@@ -79,13 +84,33 @@ export function App() {
 
   const isWideView = activeTab === 'owner';
 
-  if (showLanding) {
+  if (routeMode === 'landing') {
     return (
       <LandingPage
         onOpenDemo={() => {
           window.history.pushState({}, '', '/?table=5');
           setTable('5');
-          setShowLanding(false);
+          setRouteMode('app');
+        }}
+        onOpenHotelDemo={(cur = 'USD') => {
+          window.history.pushState({}, '', `/hotel-demo?room=204&currency=${encodeURIComponent(cur)}`);
+          setRouteMode('hotel');
+        }}
+      />
+    );
+  }
+
+  if (routeMode === 'hotel') {
+    return (
+      <HotelDemoView
+        onOpenPricing={() => {
+          window.history.pushState({}, '', '/for-restaurants');
+          setRouteMode('landing');
+        }}
+        onOpenRestaurantDemo={() => {
+          window.history.pushState({}, '', '/?table=5');
+          setTable('5');
+          setRouteMode('app');
         }}
       />
     );

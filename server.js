@@ -6,8 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { initializeApp, getApps } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
-import { billTotals, upiLink } from './shared/pricing.js';
+import { billTotals, getCurrencyMeta, upiLink } from './shared/pricing.js';
 import { DEFAULT_RESTAURANT, DEMO_MENU_ITEMS } from './shared/demoData.js';
+import { HOTEL_MENU_ITEMS, convertUsdPrice } from './shared/hotelDemoData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -196,35 +197,72 @@ app.post('/api/public/orders', async (req, res) => {
       return res.status(400).json({ error: 'Invalid cart quantities.' });
     }
 
-    const itemRefs = Array.from(qtyById.keys()).map((id) => MENU_COL.doc(id));
-    const itemSnaps = await db.getAll(...itemRefs);
-    const verifiedItems = [];
-    for (const snap of itemSnaps) {
-      if (!snap.exists) {
-        return res.status(400).json({ error: 'One or more menu items are no longer available.' });
+    const demoMode = req.body?.demoMode === 'hotel' ? 'hotel' : 'restaurant';
+    const rawCurrency = cleanString(req.body?.currency, 6).toUpperCase();
+    const allowedHotelCurrencies = new Set(['USD', 'GBP', 'CAD', 'AED', 'SGD', 'EUR']);
+    const currency =
+      demoMode === 'hotel' && allowedHotelCurrencies.has(rawCurrency) ? rawCurrency : demoMode === 'hotel' ? 'USD' : 'INR';
+    const currencyMeta = getCurrencyMeta(currency);
+    const paymentMethod =
+      demoMode === 'hotel'
+        ? req.body?.paymentMethod === 'card_on_delivery'
+          ? 'card_on_delivery'
+          : 'room_folio'
+        : 'upi';
+
+    let verifiedItems = [];
+    if (demoMode === 'hotel') {
+      const hotelMap = new Map(HOTEL_MENU_ITEMS.map((item) => [item.id, item]));
+      for (const [id, qty] of qtyById.entries()) {
+        const hItem = hotelMap.get(id);
+        if (!hItem) {
+          return res.status(400).json({ error: 'Invalid hotel menu item.' });
+        }
+        verifiedItems.push({
+          itemId: hItem.id,
+          name: hItem.name,
+          tamilName: '',
+          type: VALID_TYPES.has(hItem.type) ? hItem.type : 'veg',
+          price: convertUsdPrice(hItem.usdPrice, currency),
+          qty,
+        });
       }
-      const data = snap.data();
-      if (data.available === false) {
-        return res.status(409).json({ error: `"${data.name}" is currently sold out.` });
+    } else {
+      const itemRefs = Array.from(qtyById.keys()).map((id) => MENU_COL.doc(id));
+      const itemSnaps = await db.getAll(...itemRefs);
+      for (const snap of itemSnaps) {
+        if (!snap.exists) {
+          return res.status(400).json({ error: 'One or more menu items are no longer available.' });
+        }
+        const data = snap.data();
+        if (data.available === false) {
+          return res.status(409).json({ error: `"${data.name}" is currently sold out.` });
+        }
+        const qty = qtyById.get(snap.id) || 0;
+        verifiedItems.push({
+          itemId: snap.id,
+          name: String(data.name || 'Item'),
+          tamilName: String(data.tamilName || ''),
+          type: VALID_TYPES.has(data.type) ? data.type : 'veg',
+          price: Math.max(0, Number(data.price) || 0),
+          qty,
+        });
       }
-      const qty = qtyById.get(snap.id) || 0;
-      verifiedItems.push({
-        itemId: snap.id,
-        name: String(data.name || 'Item'),
-        tamilName: String(data.tamilName || ''),
-        type: VALID_TYPES.has(data.type) ? data.type : 'veg',
-        price: Math.max(0, Number(data.price) || 0),
-        qty,
-      });
     }
 
-    const gstPct = typeof restData.gstPct === 'number' ? restData.gstPct : 5;
+    const gstPct =
+      demoMode === 'hotel'
+        ? currencyMeta.defaultTaxPct
+        : typeof restData.gstPct === 'number'
+          ? restData.gstPct
+          : 5;
+    const taxLabel = demoMode === 'hotel' ? currencyMeta.taxLabel : 'GST';
     const totals = billTotals(verifiedItems, gstPct);
-    const table = cleanString(req.body?.table, 30) || 'Takeaway';
+    const table = cleanString(req.body?.table, 30) || (demoMode === 'hotel' ? 'Room 204' : 'Takeaway');
     const customerName = cleanString(req.body?.customerName, 80);
     const notes = cleanString(req.body?.notes, 240);
     const utrRef = cleanString(req.body?.utrRef, 60);
-    const orderNumber = 'ORD' + String(Date.now()).slice(-6) + String(crypto.randomInt(10, 99));
+    const orderNumber = (demoMode === 'hotel' ? 'RM' : 'ORD') + String(Date.now()).slice(-6) + String(crypto.randomInt(10, 99));
     const trackingToken = crypto.randomBytes(16).toString('hex');
     const trackingTokenHash = hashToken(trackingToken);
     const now = new Date().toISOString();
@@ -234,7 +272,10 @@ app.post('/api/public/orders', async (req, res) => {
       table,
       customerName,
       notes,
-      utrRef,
+      utrRef: demoMode === 'hotel' ? `${paymentMethod.toUpperCase()} (${currency})` : utrRef,
+      currency,
+      taxLabel,
+      paymentMethod,
       items: verifiedItems,
       subtotal: totals.sub,
       gstPct,
@@ -248,12 +289,15 @@ app.post('/api/public/orders', async (req, res) => {
     };
 
     const ref = await ORDERS_COL.add(orderDoc);
-    const paymentLink = upiLink({
-      pa: restData.upiId || DEFAULT_RESTAURANT.upiId,
-      pn: restData.name || DEFAULT_RESTAURANT.name,
-      am: totals.total,
-      tn: `${orderNumber} Table ${table}`,
-    });
+    const paymentLink =
+      demoMode === 'restaurant'
+        ? upiLink({
+            pa: restData.upiId || DEFAULT_RESTAURANT.upiId,
+            pn: restData.name || DEFAULT_RESTAURANT.name,
+            am: totals.total,
+            tn: `${orderNumber} Table ${table}`,
+          })
+        : '';
 
     res.status(201).json({
       id: ref.id,
@@ -261,6 +305,9 @@ app.post('/api/public/orders', async (req, res) => {
       trackingToken,
       table,
       customerName,
+      currency,
+      taxLabel,
+      paymentMethod,
       items: verifiedItems,
       subtotal: totals.sub,
       gstPct,
@@ -303,6 +350,9 @@ app.get('/api/public/orders/:id', async (req, res) => {
       orderNumber: data.orderNumber,
       table: data.table,
       customerName: data.customerName || '',
+      currency: data.currency || 'INR',
+      taxLabel: data.taxLabel || 'GST',
+      paymentMethod: data.paymentMethod || 'upi',
       items: data.items,
       subtotal: data.subtotal,
       gstPct: data.gstPct,

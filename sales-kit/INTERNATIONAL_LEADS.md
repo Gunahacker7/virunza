@@ -1,0 +1,37 @@
+# International Independent Hotel & Dining Leads
+
+Verified public business contact details gathered via Google Search / Google Maps results (December 2026). Always verify current contact details and comply with **CAN-SPAM** (US), **PECR** (UK), **CASL** (Canada), and local B2B regulations before sending outreach.
+
+## Top Priority — Smaller Independent Properties (Faster Decision Makers)
+
+| Region | Business | Email | Phone / WhatsApp | Rating / Notes | Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **UK (Leeds)** | Outwood House | `info@outwoodhouse.com` | `0113 226 3823` | 5.0★ (94 reviews) · Independent | [Site](https://outwoodhouse.com/contact-us/) |
+| **UK (Leeds)** | Uyare (Kerala Restaurant) | `info@uyare.co.uk` | `+44 113 467 9524` / WA `+44 7456 890774` | 4.7★ (660 reviews) · Indian dining | [Site](https://uyare.co.uk/contact/) |
+| **US (Oregon)** | The Independence Hotel | `info@theindependencehotel.com` | `+1 503-837-0200` | 4.7★ (543 reviews) · True boutique | [Site](https://theindependencehotel.com/contact-us/) |
+| **Singapore** | Hotel NuVe Urbane | `urbane@hotelnuve.com` | `+65 6372 5299` / WA `+65 8815 3022` | 4.2★ (834 reviews) · Boutique group | [Site](https://hotelnuveurbane.com/contact-us/) |
+| **Singapore** | Arton Boutique Hotel | `sales@artonhotel.com` | `+65 6571 9100` | Independent boutique | [Site](https://www.artonhotel.com/contact-us.html) |
+| **UAE (Sharjah)** | Arbella Boutique Hotel | `fom@arbellaboutiquehotel.ae` | `+971 6 575 8888` | Direct Front Office Manager email | [Site](http://www.arbellaboutiquehotel.ae/contact.php) |
+| **UAE (Sharjah)** | Red Castle Hotel Sharjah | `info@redcastlehotel.me` | `+971 6 554 7999` / WA `+971 50 129 1507` | Independent waterfront hotel | [Site](https://redcastlehotelsharjah.ae/contact/) |
+| **UAE (Dubai)** | Arabian Boutique Hotel | `info@arabianboutiquehotel.com` | `+971 50 165 9603` | 4.8★ (182 reviews) · Old Dubai | [Site](https://arabianboutiquehotel.com/contact-us/) |
+| **US (Austin, TX)** | The Guest House | `info@welcometgh.com` | `+1 512-720-0000` | 4.6★ (2,660 reviews) · Dining | [Site](https://www.welcometgh.com/austin/about) |
+| **UK (Bristol)** | Bristol Lido | `events@lidobristol.com` | — | Independent restaurant/spa | [Site](https://www.lidobristol.com/contact-us/) |
+
+## Secondary Leads — Mid-Size & Boutique Hotels
+
+| Region | Business | Email | Phone | Notes | Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **UK (Manchester)** | King Street Townhouse | `hello@kingstreettownhouse.co.uk` | `0161 667 0707` | 4.5★ hotel · *The Tavern* 4.6★ | [Site](https://www.kingstreettownhouse.co.uk/contact) |
+| **UK (Manchester)** | Dakota Hotels Manchester | `reservations@mcr.dakotahotels.co.uk` | `0161 674 9180` | City-centre boutique | [Site](https://dakotahotels.co.uk/manchester) |
+| **UK (Leeds)** | The Queens Hotel Leeds | `reception@thequeensleeds.co.uk` | `0113 243 1323` | 4.3★ · Has *Cinnamon Kitchen* | [Site](https://www.thequeensleeds.co.uk/contact-us/) |
+| **UK (Leeds)** | Mumtaz Leeds | `contact@mumtazleeds.co.uk` | `0113 242 4211` | 4.1★ (3,239 reviews) · Restaurant | [Site](https://www.mumtazleeds.co.uk/contact-us/) |
+| **UK (Bristol)** | Hotel du Vin Bristol City Centre | `info.bristol@hotelduvin.com` | `0117 403 2979` | Bistro & boutique hotel | [Site](https://www.hotelduvin.com/contact-us/) |
+| **US (Austin, TX)** | East Austin Hotel | `hello@eastaustinhotel.com` | — | Check Poeta restaurant reopen status | [Site](https://eastaustinhotel.com/contact/) |
+| **US (Austin, TX)** | Cambria Hotel Austin Downtown | `austincambriafd@pyramidglobal.com` | `+1 512-564-8000` | Downtown property | [Site](https://www.cambriahotelaustin.com/contact-us) |
+| **US (Tampa, FL)** | Epicurean Hotel | `sales@epicureanhotel.com` | `+1 813-999-8702` | 4.6★ (1,606 reviews) · Culinary hotel | [Site](https://www.epicureanhotel.com/contact/) |
+| **Canada (Toronto)** | Windsor Arms Hotel | `reserve@windsorarmshotel.com` | `+1 416-971-9666` | 4.0★ (1,537 reviews) | [Site](https://windsorarmshotel.com/contact/) |
+| **Canada (Toronto)** | Old Mill Toronto Hotel | `reservations@oldmilltoronto.ca` | — | Has *Canto* restaurant | [Site](https://oldmilltorontohotel.com/contact-us/) |
+| **UAE (Sharjah)** | Sharjah Palace Hotel | `info@sharjahpalacehotel.com` | `+971 6 593 9333` | Near Sharjah Expo | [Site](https://www.sharjahpalacehotel.com/contact.html) |
+| **UAE (Sharjah)** | Nest Hotel | `stay@nest-hotel.com` | `800 255 232` | Near Sharjah Airport | [Site](https://www.nest-hotel.com/contact-location) |
+| **UAE (Dubai)** | Royal Continental Hotels | `info@royalcontinentalhotels.com` | `+971 4 203 5000` | Deira business hotel | [Site](https://royalcontinentalhotels.com/contact-us/) |
+| **UAE (Dubai)** | Byblos Hospitality Group | `reservation@elitebybloshotel.com` | `+971 4 346 0111` | 3 hotels in Dubai | [Site](https://bybloshospitality.com/contact-us/) |

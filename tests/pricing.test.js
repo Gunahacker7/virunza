@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { upiLink, billTotals, tableUrl, formatInr } from '../shared/pricing.js';
+import { upiLink, billTotals, tableUrl, formatInr, formatMoney, getCurrencyMeta } from '../shared/pricing.js';
 
 test('upiLink encodes merchant, amount, INR currency, and note', () => {
   const link = upiLink({
@@ -35,13 +35,20 @@ test('billTotals clamps invalid negative quantities and GST', () => {
   assert.deepEqual(res, { sub: 160, gst: 0, total: 160 });
 });
 
-test('tableUrl attaches table query param preserving existing base', () => {
+test('tableUrl attaches table or room query param preserving existing base', () => {
   const url = tableUrl('https://anbumess.cloud.run/?lang=en', 5);
   assert.equal(url, 'https://anbumess.cloud.run/?lang=en&table=5');
+  const roomUrl = tableUrl('https://anbumess.cloud.run/hotel-demo', 204, 'room');
+  assert.equal(roomUrl, 'https://anbumess.cloud.run/hotel-demo?room=204');
 });
 
-test('formatInr formats Indian rupee amounts cleanly', () => {
+test('formatInr and formatMoney format regional currencies cleanly', () => {
   assert.equal(formatInr(368), '₹368');
   assert.equal(formatInr(1250), '₹1,250');
   assert.equal(formatInr(367.5), '₹367.5');
+  assert.equal(formatMoney(24, 'USD'), '$24');
+  assert.equal(formatMoney(24.5, 'GBP'), '£24.50');
+  assert.equal(formatMoney(180, 'AED'), 'AED 180');
+  assert.equal(getCurrencyMeta('GBP').taxLabel, 'VAT');
+  assert.equal(getCurrencyMeta('USD').taxLabel, 'Sales Tax');
 });
