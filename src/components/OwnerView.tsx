@@ -469,7 +469,7 @@ export function OwnerView({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="w-full min-w-0 space-y-4">
       {toast && (
         <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1A1A1A] px-5 py-2.5 text-[13px] font-bold text-white shadow-xl">
           {toast}
@@ -478,21 +478,21 @@ export function OwnerView({
 
       {/* Account Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#ECEEF2] bg-white px-4 py-3 shadow-sm">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFF1E4] text-[13px] font-extrabold text-[#C25A14]">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#FFF1E4] text-[13px] font-extrabold text-[#C25A14]">
             {(user.displayName || user.email || 'O').slice(0, 1).toUpperCase()}
           </span>
-          <div>
-            <p className="text-[13.5px] font-extrabold text-[#1A1A1A]">
+          <div className="min-w-0">
+            <p className="truncate text-[13.5px] font-extrabold text-[#1A1A1A]">
               {user.displayName || 'Restaurant Manager'}{' '}
               <span className="ml-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#0F9D58]">
                 {role}
               </span>
             </p>
-            <p className="text-[11.5px] text-gray-500">{user.email}</p>
+            <p className="truncate text-[11.5px] text-gray-500">{user.email}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() => setSoundOn((v) => !v)}
@@ -514,7 +514,7 @@ export function OwnerView({
       </div>
 
       {/* Sub-navigation */}
-      <div className="grid grid-cols-4 gap-1.5 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-gray-100">
+      <div className="grid w-full grid-cols-4 gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-gray-100 sm:gap-1.5 sm:p-1.5">
         {[
           { id: 'kitchen', label: 'Kitchen', icon: ChefHat, badge: metrics.pending },
           { id: 'orders', label: 'Orders', icon: ReceiptIndianRupee, badge: 0 },
@@ -528,13 +528,12 @@ export function OwnerView({
               key={tab.id}
               type="button"
               onClick={() => setSubTab(tab.id as OwnerSubTab)}
-              className={`relative flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-[12.5px] font-extrabold transition ${
+              className={`relative flex min-w-0 items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-[11.5px] font-extrabold transition sm:gap-1.5 sm:px-2 sm:text-[12.5px] ${
                 active ? 'bg-[#D93848] text-white shadow-sm' : 'text-[#52525B] hover:bg-gray-50'
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">{tab.label}</span>
-              <span className="sm:hidden">{tab.label}</span>
+              <Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span className="truncate">{tab.label}</span>
               {tab.badge > 0 && (
                 <span
                   className={`absolute -right-0.5 -top-0.5 flex h-4.5 min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-extrabold ${
@@ -744,11 +743,11 @@ export function OwnerView({
 
       {/* MENU CRUD EDITOR */}
       {subTab === 'menu' && (
-        <div className="grid gap-4 lg:grid-cols-5">
+        <div className="grid w-full min-w-0 gap-4 lg:grid-cols-5">
           {/* Add/Edit Form */}
           <form
             onSubmit={handleSaveItem}
-            className="h-fit space-y-3 rounded-2xl border border-[#ECEEF2] bg-white p-4 shadow-sm sm:p-5 lg:col-span-2"
+            className="h-fit min-w-0 space-y-3 rounded-2xl border border-[#ECEEF2] bg-white p-4 shadow-sm sm:p-5 lg:col-span-2"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-[16px] font-extrabold text-[#1A1A1A]">
@@ -775,7 +774,7 @@ export function OwnerView({
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Ghee Roast Dosa"
-                className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
+                className="mt-1 w-full min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
               />
             </label>
 
@@ -785,12 +784,12 @@ export function OwnerView({
                 value={form.tamilName}
                 onChange={(e) => setForm({ ...form, tamilName: e.target.value })}
                 placeholder="நெய் ரோஸ்ட் தோசை"
-                className="font-tamil mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
+                className="font-tamil mt-1 w-full min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
               />
             </label>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <label className="block text-[12px] font-bold text-gray-600">
+              <label className="block min-w-0 text-[12px] font-bold text-gray-600">
                 Price (₹) *
                 <input
                   required
@@ -799,10 +798,10 @@ export function OwnerView({
                   value={form.price}
                   onChange={(e) => setForm({ ...form, price: e.target.value })}
                   placeholder="110"
-                  className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
+                  className="mt-1 w-full min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
                 />
               </label>
-              <label className="block text-[12px] font-bold text-gray-600">
+              <label className="block min-w-0 text-[12px] font-bold text-gray-600">
                 MRP / Strike (₹)
                 <input
                   type="number"
@@ -810,27 +809,27 @@ export function OwnerView({
                   value={form.mrp}
                   onChange={(e) => setForm({ ...form, mrp: e.target.value })}
                   placeholder="130"
-                  className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
+                  className="mt-1 w-full min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <label className="block text-[12px] font-bold text-gray-600">
+              <label className="block min-w-0 text-[12px] font-bold text-gray-600">
                 Category
                 <input
                   value={form.cat}
                   onChange={(e) => setForm({ ...form, cat: e.target.value })}
                   placeholder="Tiffin"
-                  className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
+                  className="mt-1 w-full min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
                 />
               </label>
-              <label className="block text-[12px] font-bold text-gray-600">
+              <label className="block min-w-0 text-[12px] font-bold text-gray-600">
                 Dietary type
                 <select
                   value={form.type}
                   onChange={(e) => setForm({ ...form, type: e.target.value as DietaryType })}
-                  className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
+                  className="mt-1 w-full min-w-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
                 >
                   <option value="veg">Veg</option>
                   <option value="nonveg">Non-veg</option>
@@ -845,7 +844,7 @@ export function OwnerView({
                 value={form.desc}
                 onChange={(e) => setForm({ ...form, desc: e.target.value })}
                 placeholder="Golden crispy roast with ghee"
-                className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
+                className="mt-1 w-full min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
               />
             </label>
 
@@ -854,7 +853,7 @@ export function OwnerView({
               <select
                 value={form.imageUrl}
                 onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
+                className="mt-1 w-full min-w-0 rounded-xl border border-gray-200 bg-white px-3 py-2 text-[14px] focus:border-[#EA580C] focus:outline-none"
               >
                 {IMAGE_PRESETS.map((p) => (
                   <option key={p.url} value={p.url}>
@@ -908,20 +907,20 @@ export function OwnerView({
           </form>
 
           {/* Existing Items List */}
-          <div className="space-y-2.5 lg:col-span-3">
+          <div className="min-w-0 space-y-2.5 lg:col-span-3">
             {menuItems.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center gap-3 rounded-2xl border border-[#ECEEF2] bg-white p-3 shadow-sm"
+                className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-[#ECEEF2] bg-white p-3 shadow-sm sm:flex-nowrap sm:gap-3"
               >
                 {item.imageUrl ? (
                   <img
                     src={item.imageUrl}
                     alt={item.name}
-                    className="h-14 w-14 shrink-0 rounded-xl object-cover"
+                    className="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14"
                   />
                 ) : (
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-xl">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-xl sm:h-14 sm:w-14">
                     🍽️
                   </div>
                 )}
@@ -932,54 +931,56 @@ export function OwnerView({
                       {item.name}
                     </span>
                   </div>
-                  <p className="text-[12px] text-gray-500">
+                  <p className="truncate text-[12px] text-gray-500">
                     {item.cat} · <strong>{formatInr(item.price)}</strong>
                     {item.mrp && item.mrp > item.price ? ` (MRP ${formatInr(item.mrp)})` : ''}
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleToggleAvailability(item)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold ${
-                    item.available !== false
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : 'bg-gray-100 text-gray-500'
-                  }`}
-                >
-                  {item.available !== false ? 'In stock' : 'Sold out'}
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Edit ${item.name}`}
-                  onClick={() => {
-                    setEditingId(item.id);
-                    setForm({
-                      name: item.name,
-                      tamilName: item.tamilName || '',
-                      desc: item.desc || '',
-                      cat: item.cat,
-                      type: item.type,
-                      price: String(item.price),
-                      mrp: item.mrp ? String(item.mrp) : '',
-                      rating: String(item.rating || 4.8),
-                      bestseller: Boolean(item.bestseller),
-                      available: item.available !== false,
-                      imageUrl: item.imageUrl || '',
-                    });
-                  }}
-                  className="rounded-lg p-2 text-gray-600 hover:bg-gray-100"
-                >
-                  <Pencil className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Delete ${item.name}`}
-                  onClick={() => handleDeleteItem(item)}
-                  className="rounded-lg p-2 text-red-500 hover:bg-red-50"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <div className="ml-auto flex shrink-0 items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleAvailability(item)}
+                    className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-extrabold ${
+                      item.available !== false
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-gray-100 text-gray-500'
+                    }`}
+                  >
+                    {item.available !== false ? 'In stock' : 'Sold out'}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Edit ${item.name}`}
+                    onClick={() => {
+                      setEditingId(item.id);
+                      setForm({
+                        name: item.name,
+                        tamilName: item.tamilName || '',
+                        desc: item.desc || '',
+                        cat: item.cat,
+                        type: item.type,
+                        price: String(item.price),
+                        mrp: item.mrp ? String(item.mrp) : '',
+                        rating: String(item.rating || 4.8),
+                        bestseller: Boolean(item.bestseller),
+                        available: item.available !== false,
+                        imageUrl: item.imageUrl || '',
+                      });
+                    }}
+                    className="rounded-lg p-2 text-gray-600 hover:bg-gray-100"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${item.name}`}
+                    onClick={() => handleDeleteItem(item)}
+                    className="rounded-lg p-2 text-red-500 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>

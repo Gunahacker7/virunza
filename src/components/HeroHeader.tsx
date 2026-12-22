@@ -7,7 +7,7 @@ interface HeroHeaderProps {
 
 export function HeroHeader({ restaurant, table }: HeroHeaderProps) {
   return (
-    <header className="hero-gradient no-print relative overflow-hidden px-4 pb-5 pt-4 text-white shadow-sm sm:px-5 sm:pt-5">
+    <header className="hero-gradient no-print relative w-full overflow-hidden px-4 pb-5 pt-[max(1rem,env(safe-area-inset-top))] text-white shadow-sm sm:px-5 sm:pt-5">
       {/* Subtle decorative warm circle accent in top-right */}
       <div
         aria-hidden="true"

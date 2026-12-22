@@ -66,6 +66,12 @@ async function ensureSeeded() {
         ...DEFAULT_RESTAURANT,
         updatedAt: now,
       });
+    } else {
+      const cur = restSnap.data() || {};
+      if (typeof cur.tamilSubtitle === 'string' && /^krishna\b/i.test(cur.tamilSubtitle.trim())) {
+        const fixed = cur.tamilSubtitle.trim().replace(/^krishna\b/i, 'கிருஷ்ணா');
+        await RESTAURANT_REF.set({ tamilSubtitle: fixed, updatedAt: now }, { merge: true });
+      }
     }
     const menuSnap = await MENU_COL.limit(1).get();
     if (menuSnap.empty) {

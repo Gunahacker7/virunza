@@ -117,13 +117,13 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F5F7] pb-24">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#F4F5F7] pb-24">
       {/* Hero Banner */}
       <HeroHeader restaurant={restaurant} table={table} />
 
       {/* Main Content */}
       <main
-        className={`mx-auto px-3.5 pt-3.5 sm:px-4 ${
+        className={`mx-auto w-full px-3.5 pt-3.5 sm:px-4 ${
           isWideView ? 'max-w-[980px]' : 'max-w-[540px]'
         }`}
       >
