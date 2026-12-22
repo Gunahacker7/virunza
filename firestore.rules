@@ -1,0 +1,100 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection restaurants (ID: "default"):
+//   name (string <= 80), tamilSubtitle (string <= 120), tagline (string <= 120),
+//   upiId (string <= 100), gstPct (number 0..28), isOpen (bool), prepTime (string <= 30),
+//   rating (number 1..5), ratingCount (string <= 20), offerText (string <= 140),
+//   offerMinAmount (number >= 0), ownerId (string <= 128), ownerEmail (string <= 160),
+//   staffEmails (list of lowercase email strings <= 20), updatedAt (string).
+// - Collection menuItems (ID: slug or auto-ID):
+//   name (string <= 80), tamilName (string <= 100), desc (string <= 180),
+//   cat (string <= 40), type ("veg"|"nonveg"|"egg"), price (number > 0),
+//   mrp (number >= 0), rating (number 1..5), bestseller (bool), recommended (bool),
+//   available (bool), imageUrl (string <= 300), sortOrder (number), updatedAt (string).
+// - Collection orders (ID: auto-ID):
+//   orderNumber (string <= 20), table (string <= 30), customerName (string <= 80),
+//   notes (string <= 240), utrRef (string <= 60), items (list), subtotal (number >= 0),
+//   gstPct (number 0..28), gst (number >= 0), total (number >= 0),
+//   status ("pending"|"preparing"|"ready"|"served"|"cancelled"),
+//   paymentVerified (bool), trackingTokenHash (string SHA-256 hex, 64 chars — raw token never stored),
+//   createdAt (string), updatedAt (string).
+//
+// Access Matrix:
+// - All writes across restaurants, menuItems, and orders are strictly server-only
+//   (via Express + Firebase Admin SDK with verified ID tokens, pinned OWNER_EMAIL bootstrap,
+//   strict email_verified === true checks, and server-side price/GST recomputation).
+//   Client writes are denied (allow create, update, delete: if false;).
+// - restaurants/default -> get: authenticated owner or verified staff email (shared operational
+//                          visibility among trusted restaurant staff); list: denied.
+// - menuItems/{itemId}  -> get/list: authenticated owner or verified staff email (public menu served via /api/public/store).
+// - orders/{orderId}    -> get/list: authenticated owner or verified staff email (raw trackingToken is never stored;
+//                          customer status polling compares SHA-256 hash on /api/public/orders/:id).
+// - All other paths     -> denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasVerifiedEmail() {
+      return isAuthenticated()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAuthorizedRestaurantDoc(data) {
+      return isAuthenticated()
+        && (
+          (
+            data.get('ownerId', '') is string
+            && data.get('ownerId', '') != ''
+            && request.auth.uid == data.get('ownerId', '')
+          )
+          || (
+            hasVerifiedEmail()
+            && (
+              (
+                data.get('ownerEmail', '') is string
+                && data.get('ownerEmail', '') != ''
+                && request.auth.token.email.lower() == data.get('ownerEmail', '').lower()
+              )
+              || (
+                data.get('staffEmails', []) is list
+                && request.auth.token.email.lower() in data.get('staffEmails', [])
+              )
+            )
+          )
+        );
+    }
+
+    function isAuthorizedStaff() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/restaurants/default)
+        && isAuthorizedRestaurantDoc(get(/databases/$(database)/documents/restaurants/default).data);
+    }
+
+    match /restaurants/{restaurantId} {
+      allow get: if restaurantId == 'default'
+        && resource != null
+        && isAuthorizedRestaurantDoc(resource.data);
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /menuItems/{itemId} {
+      allow get, list: if isAuthorizedStaff();
+      allow create, update, delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow get, list: if isAuthorizedStaff();
+      allow create, update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

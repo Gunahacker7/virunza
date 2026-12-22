@@ -1,0 +1,256 @@
+{
+  "entities": {
+    "Restaurant": {
+      "title": "Restaurant",
+      "description": "Restaurant profile, payment configuration, offer banner, and ownership settings.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the restaurant.",
+          "maxLength": 80
+        },
+        "tamilSubtitle": {
+          "type": "string",
+          "description": "Tamil display name and tagline shown beneath the main title.",
+          "maxLength": 120
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short English tagline shown in the hero banner.",
+          "maxLength": 120
+        },
+        "upiId": {
+          "type": "string",
+          "description": "Merchant UPI Virtual Payment Address (VPA).",
+          "maxLength": 100
+        },
+        "gstPct": {
+          "type": "number",
+          "description": "GST tax percentage applied to orders (0 to 28)."
+        },
+        "isOpen": {
+          "type": "boolean",
+          "description": "Whether the restaurant is currently accepting orders."
+        },
+        "prepTime": {
+          "type": "string",
+          "description": "Estimated preparation time badge text.",
+          "maxLength": 30
+        },
+        "rating": {
+          "type": "number",
+          "description": "Displayed restaurant rating."
+        },
+        "ratingCount": {
+          "type": "string",
+          "description": "Formatted review count string (e.g. 2.4k).",
+          "maxLength": 20
+        },
+        "offerText": {
+          "type": "string",
+          "description": "Promotional banner message displayed inside the hero card.",
+          "maxLength": 140
+        },
+        "offerMinAmount": {
+          "type": "number",
+          "description": "Minimum subtotal in INR required for the offer banner highlight."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the restaurant owner.",
+          "maxLength": 128
+        },
+        "ownerEmail": {
+          "type": "string",
+          "description": "Normalized email address of the restaurant owner.",
+          "maxLength": 160
+        },
+        "staffEmails": {
+          "type": "array",
+          "description": "List of Google email addresses authorized for kitchen/staff dashboard access.",
+          "items": {
+            "type": "string",
+            "maxLength": 160
+          }
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of the latest update."
+        }
+      },
+      "required": ["name", "upiId", "gstPct", "isOpen", "updatedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Individual dish or beverage item available on the restaurant menu.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Dish name in English.",
+          "maxLength": 80
+        },
+        "tamilName": {
+          "type": "string",
+          "description": "Dish name in Tamil script.",
+          "maxLength": 100
+        },
+        "desc": {
+          "type": "string",
+          "description": "Short appetizing description.",
+          "maxLength": 180
+        },
+        "cat": {
+          "type": "string",
+          "description": "Menu category name.",
+          "maxLength": 40
+        },
+        "type": {
+          "type": "string",
+          "description": "Dietary classification: veg, nonveg, or egg.",
+          "pattern": "^(veg|nonveg|egg)$"
+        },
+        "price": {
+          "type": "number",
+          "description": "Selling price in INR."
+        },
+        "mrp": {
+          "type": "number",
+          "description": "Optional original price in INR for strikethrough display."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Dish rating score (1 to 5)."
+        },
+        "bestseller": {
+          "type": "boolean",
+          "description": "Whether to show the BESTSELLER ribbon badge."
+        },
+        "recommended": {
+          "type": "boolean",
+          "description": "Whether the item appears in the default Recommended section."
+        },
+        "available": {
+          "type": "boolean",
+          "description": "Whether customers can currently order this item."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Relative or HTTPS URL for the dish illustration/photo.",
+          "maxLength": 300
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of the latest update."
+        }
+      },
+      "required": ["name", "cat", "type", "price", "available", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer table or takeaway order created through the server with recomputed totals.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "description": "Human-friendly short order code shown to staff and customer.",
+          "maxLength": 20
+        },
+        "table": {
+          "type": "string",
+          "description": "Table number or Takeaway.",
+          "maxLength": 30
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Optional customer name.",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional cooking instructions.",
+          "maxLength": 240
+        },
+        "utrRef": {
+          "type": "string",
+          "description": "Optional UPI reference / UTR last digits entered by customer.",
+          "maxLength": 60
+        },
+        "items": {
+          "type": "array",
+          "description": "Ordered line items with server-verified unit prices.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "itemId": { "type": "string" },
+              "name": { "type": "string" },
+              "tamilName": { "type": "string" },
+              "type": { "type": "string" },
+              "price": { "type": "number" },
+              "qty": { "type": "number" }
+            },
+            "required": ["itemId", "name", "price", "qty"]
+          }
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Server-computed subtotal in INR."
+        },
+        "gstPct": {
+          "type": "number",
+          "description": "GST percentage applied at order time."
+        },
+        "gst": {
+          "type": "number",
+          "description": "Server-computed GST amount in INR."
+        },
+        "total": {
+          "type": "number",
+          "description": "Server-computed grand total in INR."
+        },
+        "status": {
+          "type": "string",
+          "description": "Fulfillment workflow status.",
+          "pattern": "^(pending|preparing|ready|served|cancelled)$"
+        },
+        "paymentVerified": {
+          "type": "boolean",
+          "description": "Whether staff verified receipt of the UPI payment."
+        },
+        "trackingTokenHash": {
+          "type": "string",
+          "description": "SHA-256 hex digest of the server-generated token authorizing customer status polling.",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO last-update timestamp."
+        }
+      },
+      "required": ["orderNumber", "table", "items", "subtotal", "gstPct", "gst", "total", "status", "paymentVerified", "trackingTokenHash", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/restaurants/{restaurantId}": {
+      "schema": "Restaurant",
+      "description": "Restaurant configuration and owner/staff access metadata (primary doc: default)."
+    },
+    "/menuItems/{itemId}": {
+      "schema": "MenuItem",
+      "description": "Catalog of South Indian menu items managed by the owner."
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Live customer orders created via server validation and tracked on the kitchen dashboard."
+    }
+  }
+}
