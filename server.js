@@ -26,9 +26,13 @@ const db = getFirestore(adminApp, firebaseConfig.firestoreDatabaseId);
 const RESTAURANT_REF = db.collection('restaurants').doc('default');
 const MENU_COL = db.collection('menuItems');
 const ORDERS_COL = db.collection('orders');
+const LEADS_COL = db.collection('leads');
 
 const VALID_TYPES = new Set(['veg', 'nonveg', 'egg']);
 const VALID_STATUSES = new Set(['pending', 'preparing', 'ready', 'served', 'cancelled']);
+const VALID_LEAD_STATUSES = new Set(['new', 'contacted', 'demo_done', 'won', 'archived']);
+const VPA_REGEX = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z]{2,64}$/;
+const MAX_PRICE = 100000;
 
 function cleanString(val, maxLen = 120) {
   return String(val ?? '').trim().slice(0, maxLen);
@@ -36,6 +40,34 @@ function cleanString(val, maxLen = 120) {
 
 function cleanEmail(val) {
   return cleanString(val, 160).toLowerCase();
+}
+
+function isValidDocId(id) {
+  return Boolean(id) && typeof id === 'string' && !id.includes('/') && id.length <= 120;
+}
+
+const rateBuckets = new Map();
+function checkRateLimit(bucketName, key, maxHits, windowMs) {
+  const now = Date.now();
+  const fullKey = `${bucketName}:${key}`;
+  const entry = rateBuckets.get(fullKey);
+  if (!entry || now > entry.resetAt) {
+    rateBuckets.set(fullKey, { count: 1, resetAt: now + windowMs });
+    if (rateBuckets.size > 5000) {
+      for (const [k, v] of rateBuckets.entries()) {
+        if (now > v.resetAt) rateBuckets.delete(k);
+      }
+    }
+    return true;
+  }
+  if (entry.count >= maxHits) return false;
+  entry.count += 1;
+  return true;
+}
+
+function clientIp(req) {
+  const xf = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return xf || req.socket?.remoteAddress || 'unknown';
 }
 
 function publicRestaurantView(data) {
@@ -104,7 +136,7 @@ async function verifyUser(req, res, next) {
     return res.status(401).json({ error: 'Authentication required. Please sign in with Google.' });
   }
   try {
-    req.user = await adminAuth.verifyIdToken(token);
+    req.user = await adminAuth.verifyIdToken(token, true);
     return next();
   } catch {
     return res.status(401).json({ error: 'Invalid or expired sign-in session. Please sign in again.' });
@@ -179,6 +211,9 @@ app.get('/api/public/store', async (_req, res) => {
 
 // Public order submission (server-side price validation & total calculation)
 app.post('/api/public/orders', async (req, res) => {
+  if (!checkRateLimit('orders', clientIp(req), 25, 10 * 60 * 1000)) {
+    return res.status(429).json({ error: 'Too many orders from this device. Please wait a few minutes and try again.' });
+  }
   try {
     await ensureSeeded();
     const restSnap = await RESTAURANT_REF.get();
@@ -195,6 +230,9 @@ app.post('/api/public/orders', async (req, res) => {
     const qtyById = new Map();
     for (const entry of rawItems) {
       const id = cleanString(entry?.itemId, 80);
+      if (id && !isValidDocId(id)) {
+        return res.status(400).json({ error: 'Invalid menu item ID.' });
+      }
       const qty = Math.floor(Number(entry?.qty) || 0);
       if (!id || qty <= 0 || qty > 50) continue;
       qtyById.set(id, Math.min(50, (qtyById.get(id) || 0) + qty));
@@ -336,8 +374,8 @@ app.get('/api/public/orders/:id', async (req, res) => {
   try {
     const orderId = cleanString(req.params.id, 100);
     const token = cleanString(req.query.token, 100);
-    if (!orderId || !token) {
-      return res.status(400).json({ error: 'Missing order ID or tracking token.' });
+    if (!orderId || !isValidDocId(orderId) || !token) {
+      return res.status(400).json({ error: 'Missing or invalid order ID or tracking token.' });
     }
     const snap = await ORDERS_COL.doc(orderId).get();
     if (!snap.exists) {
@@ -388,11 +426,14 @@ app.post('/api/owner/claim', verifyUser, async (req, res) => {
         if (!verified || !email || email !== PINNED_OWNER_EMAIL) {
           return { role: 'none', restaurant: data, claimDenied: true };
         }
+        const normalizedStaff = Array.isArray(data.staffEmails)
+          ? [...new Set(data.staffEmails.map(cleanEmail).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))].slice(0, 20)
+          : [];
         const updated = {
           ...data,
           ownerId: req.user.uid,
           ownerEmail: email,
-          staffEmails: Array.isArray(data.staffEmails) ? data.staffEmails : [],
+          staffEmails: normalizedStaff,
           updatedAt: new Date().toISOString(),
         };
         tx.set(RESTAURANT_REF, updated, { merge: true });
@@ -416,7 +457,9 @@ app.post('/api/owner/claim', verifyUser, async (req, res) => {
       restaurant: {
         ...publicRestaurantView(result.restaurant),
         ownerEmail: result.restaurant.ownerEmail || '',
-        staffEmails: Array.isArray(result.restaurant.staffEmails) ? result.restaurant.staffEmails : [],
+        staffEmails: Array.isArray(result.restaurant.staffEmails)
+          ? result.restaurant.staffEmails.map(cleanEmail)
+          : [],
       },
     });
   } catch (err) {
@@ -433,18 +476,22 @@ app.put('/api/owner/settings', verifyUser, requireStaffOrOwner, async (req, res)
   try {
     const body = req.body || {};
     const gstPct = Math.max(0, Math.min(28, Number(body.gstPct ?? req.restaurant.gstPct) || 0));
-    const offerMinAmount = Math.max(0, Number(body.offerMinAmount ?? req.restaurant.offerMinAmount) || 0);
+    const offerMinAmount = Math.max(0, Math.min(MAX_PRICE, Number(body.offerMinAmount ?? req.restaurant.offerMinAmount) || 0));
+    const upiCandidate = cleanString(body.upiId || req.restaurant.upiId, 100);
+    if (!VPA_REGEX.test(upiCandidate)) {
+      return res.status(400).json({ error: 'Please enter a valid UPI ID (for example, name@okhdfcbank).' });
+    }
     const staffEmails = Array.isArray(body.staffEmails)
       ? [...new Set(body.staffEmails.map(cleanEmail).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))].slice(0, 20)
       : Array.isArray(req.restaurant.staffEmails)
-        ? req.restaurant.staffEmails
+        ? req.restaurant.staffEmails.map(cleanEmail)
         : [];
 
     const updates = {
-      name: cleanString(body.name || req.restaurant.name, 80) || 'Anbu Mess',
+      name: cleanString(body.name || req.restaurant.name, 80) || 'Krishna Mess',
       tamilSubtitle: cleanString(body.tamilSubtitle ?? req.restaurant.tamilSubtitle, 120),
       tagline: cleanString(body.tagline ?? req.restaurant.tagline, 120),
-      upiId: cleanString(body.upiId || req.restaurant.upiId, 100),
+      upiId: upiCandidate,
       gstPct: Math.round(gstPct * 2) / 2,
       isOpen: typeof body.isOpen === 'boolean' ? body.isOpen : req.restaurant.isOpen !== false,
       prepTime: cleanString(body.prepTime || req.restaurant.prepTime, 30) || '15-20 min',
@@ -470,10 +517,13 @@ app.put('/api/owner/settings', verifyUser, requireStaffOrOwner, async (req, res)
 
 // Owner: create menu item
 app.post('/api/owner/menu', verifyUser, requireStaffOrOwner, async (req, res) => {
+  if (req.role !== 'owner') {
+    return res.status(403).json({ error: 'Only the restaurant owner can add menu items.' });
+  }
   try {
     const b = req.body || {};
     const name = cleanString(b.name, 80);
-    const price = Math.round(Math.max(0, Number(b.price) || 0) * 100) / 100;
+    const price = Math.round(Math.min(MAX_PRICE, Math.max(0, Number(b.price) || 0)) * 100) / 100;
     if (!name || price <= 0) {
       return res.status(400).json({ error: 'Dish name and a valid price greater than 0 are required.' });
     }
@@ -488,7 +538,7 @@ app.post('/api/owner/menu', verifyUser, requireStaffOrOwner, async (req, res) =>
       cat: cleanString(b.cat, 40) || 'Specials',
       type: VALID_TYPES.has(b.type) ? b.type : 'veg',
       price,
-      mrp: Math.max(0, Number(b.mrp) || 0),
+      mrp: Math.min(MAX_PRICE, Math.max(0, Number(b.mrp) || 0)),
       rating: Math.min(5, Math.max(1, Number(b.rating) || 4.8)),
       bestseller: Boolean(b.bestseller),
       recommended: b.recommended !== false,
@@ -507,8 +557,14 @@ app.post('/api/owner/menu', verifyUser, requireStaffOrOwner, async (req, res) =>
 
 // Owner: update menu item
 app.put('/api/owner/menu/:id', verifyUser, requireStaffOrOwner, async (req, res) => {
+  if (req.role !== 'owner') {
+    return res.status(403).json({ error: 'Only the restaurant owner can edit menu items.' });
+  }
   try {
     const id = cleanString(req.params.id, 100);
+    if (!isValidDocId(id)) {
+      return res.status(400).json({ error: 'Invalid menu item ID.' });
+    }
     const ref = MENU_COL.doc(id);
     const snap = await ref.get();
     if (!snap.exists) {
@@ -526,8 +582,8 @@ app.put('/api/owner/menu/:id', verifyUser, requireStaffOrOwner, async (req, res)
       desc: cleanString(b.desc ?? cur.desc, 180),
       cat: cleanString(b.cat ?? cur.cat, 40) || 'Specials',
       type: VALID_TYPES.has(b.type) ? b.type : cur.type || 'veg',
-      price: b.price !== undefined ? Math.round(Math.max(1, Number(b.price) || 1) * 100) / 100 : cur.price,
-      mrp: b.mrp !== undefined ? Math.max(0, Number(b.mrp) || 0) : cur.mrp || 0,
+      price: b.price !== undefined ? Math.round(Math.min(MAX_PRICE, Math.max(1, Number(b.price) || 1)) * 100) / 100 : cur.price,
+      mrp: b.mrp !== undefined ? Math.min(MAX_PRICE, Math.max(0, Number(b.mrp) || 0)) : cur.mrp || 0,
       rating: b.rating !== undefined ? Math.min(5, Math.max(1, Number(b.rating) || 4.8)) : cur.rating || 4.8,
       bestseller: typeof b.bestseller === 'boolean' ? b.bestseller : Boolean(cur.bestseller),
       recommended: typeof b.recommended === 'boolean' ? b.recommended : cur.recommended !== false,
@@ -546,8 +602,14 @@ app.put('/api/owner/menu/:id', verifyUser, requireStaffOrOwner, async (req, res)
 
 // Owner: delete menu item
 app.delete('/api/owner/menu/:id', verifyUser, requireStaffOrOwner, async (req, res) => {
+  if (req.role !== 'owner') {
+    return res.status(403).json({ error: 'Only the restaurant owner can delete menu items.' });
+  }
   try {
     const id = cleanString(req.params.id, 100);
+    if (!isValidDocId(id)) {
+      return res.status(400).json({ error: 'Invalid menu item ID.' });
+    }
     await MENU_COL.doc(id).delete();
     res.json({ ok: true, id });
   } catch (err) {
@@ -582,6 +644,9 @@ app.post('/api/owner/menu/reset', verifyUser, requireStaffOrOwner, async (req, r
 app.patch('/api/owner/orders/:id', verifyUser, requireStaffOrOwner, async (req, res) => {
   try {
     const id = cleanString(req.params.id, 100);
+    if (!isValidDocId(id)) {
+      return res.status(400).json({ error: 'Invalid order ID.' });
+    }
     const ref = ORDERS_COL.doc(id);
     const snap = await ref.get();
     if (!snap.exists) {
@@ -599,7 +664,8 @@ app.patch('/api/owner/orders/:id', verifyUser, requireStaffOrOwner, async (req, 
       updates.paymentVerified = req.body.paymentVerified;
     }
     await ref.set(updates, { merge: true });
-    res.json({ id, ...cur, ...updates });
+    const { trackingTokenHash: _hidden, ...safeCur } = cur;
+    res.json({ id, ...safeCur, ...updates });
   } catch (err) {
     console.error('PATCH /api/owner/orders/:id error:', err);
     res.status(500).json({ error: 'Unable to update order.' });
@@ -619,6 +685,84 @@ app.get('/api/owner/orders', verifyUser, requireStaffOrOwner, async (_req, res) 
   } catch (err) {
     console.error('GET /api/owner/orders error:', err);
     res.status(500).json({ error: 'Unable to load orders.' });
+  }
+});
+
+// Public: commercial setup / demo inquiry lead capture (rate-limited, server-only collection)
+app.post('/api/public/leads', async (req, res) => {
+  if (!checkRateLimit('leads', clientIp(req), 8, 15 * 60 * 1000)) {
+    return res.status(429).json({ error: 'Too many requests. Please try again in a few minutes.' });
+  }
+  try {
+    const b = req.body || {};
+    const contactName = cleanString(b.contactName, 80);
+    const businessName = cleanString(b.businessName, 100);
+    const contactInfo = cleanString(b.contactInfo, 160);
+    const cityRegion = cleanString(b.cityRegion, 80);
+    const plan = cleanString(b.plan, 60) || 'Growth';
+    const notes = cleanString(b.notes, 300);
+    if (!contactName || !businessName || !contactInfo) {
+      return res.status(400).json({ error: 'Please fill in your name, business name, and phone/WhatsApp or email.' });
+    }
+    const now = new Date().toISOString();
+    const ref = await LEADS_COL.add({
+      contactName,
+      businessName,
+      contactInfo,
+      cityRegion,
+      plan,
+      notes,
+      status: 'new',
+      createdAt: now,
+      updatedAt: now,
+    });
+    res.status(201).json({ ok: true, id: ref.id });
+  } catch (err) {
+    console.error('POST /api/public/leads error:', err);
+    res.status(500).json({ error: 'Unable to submit your request right now.' });
+  }
+});
+
+// Owner: list incoming setup inquiries
+app.get('/api/owner/leads', verifyUser, requireStaffOrOwner, async (req, res) => {
+  if (req.role !== 'owner') {
+    return res.status(403).json({ error: 'Only the owner can view sales inquiries.' });
+  }
+  try {
+    const snap = await LEADS_COL.orderBy('createdAt', 'desc').limit(100).get();
+    const leads = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    res.json({ leads });
+  } catch (err) {
+    console.error('GET /api/owner/leads error:', err);
+    res.status(500).json({ error: 'Unable to load inquiries.' });
+  }
+});
+
+// Owner: update lead status
+app.patch('/api/owner/leads/:id', verifyUser, requireStaffOrOwner, async (req, res) => {
+  if (req.role !== 'owner') {
+    return res.status(403).json({ error: 'Only the owner can update sales inquiries.' });
+  }
+  try {
+    const id = cleanString(req.params.id, 100);
+    if (!isValidDocId(id)) {
+      return res.status(400).json({ error: 'Invalid inquiry ID.' });
+    }
+    const status = cleanString(req.body?.status, 30);
+    if (!VALID_LEAD_STATUSES.has(status)) {
+      return res.status(400).json({ error: 'Invalid status.' });
+    }
+    const ref = LEADS_COL.doc(id);
+    const snap = await ref.get();
+    if (!snap.exists) {
+      return res.status(404).json({ error: 'Inquiry not found.' });
+    }
+    const updates = { status, updatedAt: new Date().toISOString() };
+    await ref.set(updates, { merge: true });
+    res.json({ id, ...snap.data(), ...updates });
+  } catch (err) {
+    console.error('PATCH /api/owner/leads/:id error:', err);
+    res.status(500).json({ error: 'Unable to update inquiry.' });
   }
 });
 

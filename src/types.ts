@@ -66,5 +66,20 @@ export interface OrderRecord {
   updatedAt: string;
 }
 
+export type LeadStatus = 'new' | 'contacted' | 'demo_done' | 'won' | 'archived';
+
+export interface LeadRecord {
+  id: string;
+  contactName: string;
+  businessName: string;
+  contactInfo: string;
+  cityRegion: string;
+  plan: string;
+  notes?: string;
+  status: LeadStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type ActiveTab = 'menu' | 'tableqr' | 'owner';
-export type OwnerSubTab = 'kitchen' | 'orders' | 'menu' | 'settings';
+export type OwnerSubTab = 'kitchen' | 'orders' | 'menu' | 'leads' | 'settings';

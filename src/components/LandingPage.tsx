@@ -3,17 +3,20 @@ import {
   ArrowRight,
   BedDouble,
   Check,
+  CheckCircle2,
   ChefHat,
   Globe,
   IndianRupee,
   Printer,
   QrCode,
+  Send,
   ShieldCheck,
   Smartphone,
   Sparkles,
   Zap,
 } from 'lucide-react';
 import { formatMoney } from '../../shared/pricing.js';
+import { submitSalesLead } from '../lib/api';
 
 interface LandingPageProps {
   onOpenDemo: () => void;
@@ -97,6 +100,46 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
   const cfg = REGION_CONFIG[region];
   const [dailyOrders, setDailyOrders] = useState(cfg.defaultDaily);
   const [avgBill, setAvgBill] = useState(cfg.defaultBill);
+  const [leadForm, setLeadForm] = useState({
+    contactName: '',
+    businessName: '',
+    contactInfo: '',
+    cityRegion: '',
+    plan: 'Growth',
+    notes: '',
+  });
+  const [leadSubmitting, setLeadSubmitting] = useState(false);
+  const [leadError, setLeadError] = useState('');
+  const [leadDone, setLeadDone] = useState(false);
+
+  function choosePlan(planName: string) {
+    setLeadForm((prev) => ({ ...prev, plan: `${planName} (${cfg.label})` }));
+    setLeadDone(false);
+    const el = document.getElementById('setup-form');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  async function handleLeadSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLeadError('');
+    setLeadSubmitting(true);
+    try {
+      await submitSalesLead(leadForm);
+      setLeadDone(true);
+      setLeadForm({
+        contactName: '',
+        businessName: '',
+        contactInfo: '',
+        cityRegion: '',
+        plan: `Growth (${cfg.label})`,
+        notes: '',
+      });
+    } catch (err) {
+      setLeadError(err instanceof Error ? err.message : 'Unable to send inquiry.');
+    } finally {
+      setLeadSubmitting(false);
+    }
+  }
 
   function switchRegion(r: RegionKey) {
     setRegion(r);
@@ -425,19 +468,134 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
 
               <button
                 type="button"
-                onClick={() =>
-                  region === 'IN' ? onOpenDemo() : onOpenHotelDemo(cfg.currency)
-                }
+                onClick={() => choosePlan(plan.name)}
                 className={`mt-6 w-full rounded-2xl py-3 text-[14.5px] font-extrabold transition ${
                   plan.highlight
                     ? 'bg-[#0F9D58] text-white hover:bg-[#0B8549]'
                     : 'border-[1.5px] border-[#0F9D58] bg-white text-[#0F9D58] hover:bg-[#ECFDF5]'
                 }`}
               >
-                {region === 'IN' ? 'Try Table 5 Live Demo' : 'Try Hotel Room 204 Demo'}
+                Request {plan.name} Setup
               </button>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Setup Request / Lead Capture Form */}
+      <section id="setup-form" className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
+        <div className="rounded-3xl border border-[#ECEEF2] bg-white p-6 shadow-sm sm:p-8">
+          <div className="text-center">
+            <span className="rounded-full bg-[#ECFDF5] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#0F9D58]">
+              Go Live in 24 Hours
+            </span>
+            <h2 className="mt-3 text-[24px] font-extrabold tracking-tight sm:text-[28px]">
+              Request your branded QR menu setup
+            </h2>
+            <p className="mt-1.5 text-[14px] text-[#6B7280]">
+              Leave your details below — we&apos;ll send back a custom preview branded with your hotel or restaurant menu.
+            </p>
+          </div>
+
+          {leadDone ? (
+            <div className="mt-6 rounded-2xl bg-[#ECFDF5] p-6 text-center">
+              <CheckCircle2 className="mx-auto h-10 w-10 text-[#0F9D58]" />
+              <h3 className="mt-2 text-[18px] font-extrabold text-[#065F46]">Request received!</h3>
+              <p className="mt-1 text-[13.5px] text-[#047857]">
+                We&apos;ll reach out shortly with your personalized demo link and onboarding checklist.
+              </p>
+              <button
+                type="button"
+                onClick={() => setLeadDone(false)}
+                className="mt-4 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-[#0F9D58] shadow-sm"
+              >
+                Submit another request
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleLeadSubmit} className="mt-6 grid gap-3.5 sm:grid-cols-2">
+              <label className="block text-[12.5px] font-bold text-gray-700">
+                Your name *
+                <input
+                  required
+                  value={leadForm.contactName}
+                  onChange={(e) => setLeadForm({ ...leadForm, contactName: e.target.value })}
+                  placeholder="Alex / Karthik"
+                  className="mt-1 w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-[14px] focus:border-[#0F9D58] focus:outline-none"
+                />
+              </label>
+
+              <label className="block text-[12.5px] font-bold text-gray-700">
+                Hotel / Restaurant name *
+                <input
+                  required
+                  value={leadForm.businessName}
+                  onChange={(e) => setLeadForm({ ...leadForm, businessName: e.target.value })}
+                  placeholder="Harborview Boutique Hotel"
+                  className="mt-1 w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-[14px] focus:border-[#0F9D58] focus:outline-none"
+                />
+              </label>
+
+              <label className="block text-[12.5px] font-bold text-gray-700">
+                WhatsApp / Phone or Email *
+                <input
+                  required
+                  value={leadForm.contactInfo}
+                  onChange={(e) => setLeadForm({ ...leadForm, contactInfo: e.target.value })}
+                  placeholder="+1 555-0123 or gm@hotel.com"
+                  className="mt-1 w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-[14px] focus:border-[#0F9D58] focus:outline-none"
+                />
+              </label>
+
+              <label className="block text-[12.5px] font-bold text-gray-700">
+                City / Country
+                <input
+                  value={leadForm.cityRegion}
+                  onChange={(e) => setLeadForm({ ...leadForm, cityRegion: e.target.value })}
+                  placeholder="Austin, US / Chennai, IN"
+                  className="mt-1 w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-[14px] focus:border-[#0F9D58] focus:outline-none"
+                />
+              </label>
+
+              <label className="block text-[12.5px] font-bold text-gray-700 sm:col-span-2">
+                Selected plan
+                <select
+                  value={leadForm.plan}
+                  onChange={(e) => setLeadForm({ ...leadForm, plan: e.target.value })}
+                  className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#0F9D58] focus:outline-none"
+                >
+                  <option value={`Starter (${cfg.label})`}>Starter — {cfg.starter.price}/mo</option>
+                  <option value={`Growth (${cfg.label})`}>Growth — {cfg.growth.price}/mo (Most Popular)</option>
+                  <option value={`Annual Saver (${cfg.label})`}>Annual Saver — {cfg.annual.price}/yr</option>
+                </select>
+              </label>
+
+              <label className="block text-[12.5px] font-bold text-gray-700 sm:col-span-2">
+                Number of rooms / tables &amp; notes (optional)
+                <input
+                  value={leadForm.notes}
+                  onChange={(e) => setLeadForm({ ...leadForm, notes: e.target.value })}
+                  placeholder="e.g. 18 rooms + cafe dining, want bilingual menu"
+                  className="mt-1 w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-[14px] focus:border-[#0F9D58] focus:outline-none"
+                />
+              </label>
+
+              {leadError && (
+                <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-[12.5px] font-semibold text-red-700 sm:col-span-2">
+                  {leadError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={leadSubmitting}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0F9D58] py-3.5 text-[15px] font-extrabold text-white shadow-sm transition hover:bg-[#0B8549] disabled:opacity-60 sm:col-span-2"
+              >
+                <Send className="h-4 w-4" />
+                <span>{leadSubmitting ? 'Sending request...' : 'Request Free Custom Demo'}</span>
+              </button>
+            </form>
+          )}
         </div>
       </section>
 

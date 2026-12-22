@@ -1,5 +1,5 @@
 import { auth } from './firebase';
-import type { MenuItem, OrderRecord, OrderStatus, RestaurantSettings } from '../types';
+import type { LeadRecord, LeadStatus, MenuItem, OrderRecord, OrderStatus, RestaurantSettings } from '../types';
 
 async function authHeaders(): Promise<Record<string, string>> {
   const user = auth.currentUser;
@@ -124,5 +124,40 @@ export async function updateOrderStatus(
 export async function fetchOwnerOrdersFallback(): Promise<{ orders: OrderRecord[] }> {
   const headers = await authHeaders();
   const res = await fetch('/api/owner/orders', { headers });
+  return parseJson(res);
+}
+
+export async function submitSalesLead(payload: {
+  contactName: string;
+  businessName: string;
+  contactInfo: string;
+  cityRegion: string;
+  plan: string;
+  notes?: string;
+}): Promise<{ ok: boolean; id: string }> {
+  const res = await fetch('/api/public/leads', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return parseJson(res);
+}
+
+export async function fetchOwnerLeads(): Promise<{ leads: LeadRecord[] }> {
+  const headers = await authHeaders();
+  const res = await fetch('/api/owner/leads', { headers });
+  return parseJson(res);
+}
+
+export async function updateOwnerLeadStatus(
+  id: string,
+  status: LeadStatus
+): Promise<LeadRecord> {
+  const headers = await authHeaders();
+  const res = await fetch(`/api/owner/leads/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers,
+    body: JSON.stringify({ status }),
+  });
   return parseJson(res);
 }

@@ -6,6 +6,7 @@ import {
   ChefHat,
   Clock,
   ExternalLink,
+  Inbox,
   LogOut,
   Pencil,
   Plus,
@@ -33,14 +34,25 @@ import {
   claimOwnerAccess,
   createMenuItem,
   deleteMenuItem,
+  fetchOwnerLeads,
   fetchOwnerOrdersFallback,
   resetDemoMenu,
   updateMenuItem,
   updateOrderStatus,
+  updateOwnerLeadStatus,
   updateRestaurantSettings,
 } from '../lib/api';
 import { formatInr } from '../../shared/pricing.js';
-import type { DietaryType, MenuItem, OrderRecord, OrderStatus, OwnerSubTab, RestaurantSettings } from '../types';
+import type {
+  DietaryType,
+  LeadRecord,
+  LeadStatus,
+  MenuItem,
+  OrderRecord,
+  OrderStatus,
+  OwnerSubTab,
+  RestaurantSettings,
+} from '../types';
 
 interface OwnerViewProps {
   restaurant: RestaurantSettings;
@@ -115,6 +127,8 @@ export function OwnerView({
 
   const [orders, setOrders] = useState<OrderRecord[]>([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
+  const [leads, setLeads] = useState<LeadRecord[]>([]);
+  const [leadsLoading, setLeadsLoading] = useState(false);
   const [soundOn, setSoundOn] = useState(true);
   const [toast, setToast] = useState('');
 
@@ -245,6 +259,25 @@ export function OwnerView({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, role, soundOn]);
+
+  useEffect(() => {
+    if (!user || role !== 'owner') return;
+    setLeadsLoading(true);
+    fetchOwnerLeads()
+      .then((res) => setLeads(res.leads))
+      .catch(() => setLeads([]))
+      .finally(() => setLeadsLoading(false));
+  }, [user, role]);
+
+  async function handleLeadStatus(leadId: string, status: LeadStatus) {
+    try {
+      const updated = await updateOwnerLeadStatus(leadId, status);
+      setLeads((prev) => prev.map((l) => (l.id === leadId ? updated : l)));
+      notify(`Lead updated → ${status}`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : 'Could not update inquiry.');
+    }
+  }
 
   async function handleSignIn() {
     setSigningIn(true);
@@ -514,11 +547,18 @@ export function OwnerView({
       </div>
 
       {/* Sub-navigation */}
-      <div className="grid w-full grid-cols-4 gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-gray-100 sm:gap-1.5 sm:p-1.5">
+      <div
+        className={`grid w-full gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-gray-100 sm:gap-1.5 sm:p-1.5 ${
+          role === 'owner' ? 'grid-cols-5' : 'grid-cols-4'
+        }`}
+      >
         {[
           { id: 'kitchen', label: 'Kitchen', icon: ChefHat, badge: metrics.pending },
           { id: 'orders', label: 'Orders', icon: ReceiptIndianRupee, badge: 0 },
           { id: 'menu', label: 'Menu', icon: UtensilsCrossed, badge: 0 },
+          ...(role === 'owner'
+            ? [{ id: 'leads', label: 'Leads', icon: Inbox, badge: leads.filter((l) => l.status === 'new').length }]
+            : []),
           { id: 'settings', label: 'Settings', icon: Settings, badge: 0 },
         ].map((tab) => {
           const Icon = tab.icon;
@@ -528,7 +568,7 @@ export function OwnerView({
               key={tab.id}
               type="button"
               onClick={() => setSubTab(tab.id as OwnerSubTab)}
-              className={`relative flex min-w-0 items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-[11.5px] font-extrabold transition sm:gap-1.5 sm:px-2 sm:text-[12.5px] ${
+              className={`relative flex min-w-0 items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-extrabold transition sm:gap-1.5 sm:px-2 sm:text-[12.5px] ${
                 active ? 'bg-[#D93848] text-white shadow-sm' : 'text-[#52525B] hover:bg-gray-50'
               }`}
             >
@@ -984,6 +1024,80 @@ export function OwnerView({
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* SALES LEADS (OWNER ONLY) */}
+      {subTab === 'leads' && role === 'owner' && (
+        <div className="rounded-2xl border border-[#ECEEF2] bg-white p-4 shadow-sm sm:p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-[16px] font-extrabold text-[#1A1A1A]">Setup Inquiries &amp; Leads</h3>
+              <p className="text-[12px] text-gray-500">
+                Requests submitted from your `/for-restaurants` pricing page appear here.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setLeadsLoading(true);
+                fetchOwnerLeads()
+                  .then((res) => setLeads(res.leads))
+                  .finally(() => setLeadsLoading(false));
+              }}
+              className="inline-flex items-center gap-1 rounded-xl border border-gray-200 px-3 py-1.5 text-[12px] font-bold text-gray-700 hover:bg-gray-50"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              <span>Refresh</span>
+            </button>
+          </div>
+
+          {leadsLoading ? (
+            <p className="py-8 text-center text-[13px] text-gray-500">Loading inquiries…</p>
+          ) : leads.length === 0 ? (
+            <p className="py-8 text-center text-[13px] text-gray-400">
+              No setup inquiries yet. Share your `/for-restaurants` link to start collecting leads!
+            </p>
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {leads.map((lead) => (
+                <div key={lead.id} className="flex flex-wrap items-start justify-between gap-3 py-3.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[14.5px] font-extrabold text-[#1A1A1A]">
+                        {lead.businessName}
+                      </span>
+                      <span className="rounded-md bg-[#FFF1E4] px-2 py-0.5 text-[11px] font-bold text-[#C25A14]">
+                        {lead.plan}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-[13px] font-semibold text-gray-700">
+                      {lead.contactName} · {lead.contactInfo}
+                      {lead.cityRegion ? ` · ${lead.cityRegion}` : ''}
+                    </p>
+                    {lead.notes && (
+                      <p className="mt-1 text-[12px] text-gray-500">{lead.notes}</p>
+                    )}
+                    <p className="mt-1 text-[11px] text-gray-400">
+                      {new Date(lead.createdAt).toLocaleString('en-IN')}
+                    </p>
+                  </div>
+                  <select
+                    aria-label={`Lead status for ${lead.businessName}`}
+                    value={lead.status}
+                    onChange={(e) => handleLeadStatus(lead.id, e.target.value as LeadStatus)}
+                    className="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-[12px] font-extrabold text-[#1A1A1A]"
+                  >
+                    <option value="new">New</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="demo_done">Demo done</option>
+                    <option value="won">Won (Paid)</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
