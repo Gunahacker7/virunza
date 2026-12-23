@@ -35,3 +35,13 @@ Verified public business contact details gathered via Google Search / Google Map
 | **UAE (Sharjah)** | Nest Hotel | `stay@nest-hotel.com` | `800 255 232` | Near Sharjah Airport | [Site](https://www.nest-hotel.com/contact-location) |
 | **UAE (Dubai)** | Royal Continental Hotels | `info@royalcontinentalhotels.com` | `+971 4 203 5000` | Deira business hotel | [Site](https://royalcontinentalhotels.com/contact-us/) |
 | **UAE (Dubai)** | Byblos Hospitality Group | `reservation@elitebybloshotel.com` | `+971 4 346 0111` | 3 hotels in Dubai | [Site](https://bybloshospitality.com/contact-us/) |
+
+## Daily Batch — Wednesday, Dec 23, 2026 (UAE · AED)
+
+| Region | Business | Email | Phone | Rating / Notes | Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **UAE (Abu Dhabi)** | Executive Suites Abu Dhabi | `info@executivesuites.ae` | `+971 2 611 5333` | 4.0★ (1,164 reviews) · Al Nahyan Camp | [Site](https://executivesuites.ae/en/contact) |
+| **UAE (Abu Dhabi)** | Jannah Burj Al Sarab Hotel | `info@jannah-hotels.com` | `+971 2 201 6222` | 4.5★ (7,066 reviews) · Tourist Club Area | [Site](https://www.jannah-hotels.com/burj_sarab/contact-us/) |
+| **UAE (Ajman)** | The Saj Hotel Ajman | `frontdesk@thesajhotel.com` | `+971 6 741 7979` | 4.1★ (574 reviews) · Al Nuaimiya | [Site](https://www.thesajhotel.com/index.php/contact/) |
+| **UAE (Dubai)** | MD Hotel by Gewan | `reservation.md@gewanhotels.com` | `+971 4 204 9999` | Al Barsha, Sheikh Zayed Rd | [Site](https://gewanhotels.com/hotels/md-hotel-by-gewan/contact/) |
+| **UAE (Ajman)** | Ajman Beach Hotel | `abhreservation@bbhotel.com` | — | Beachfront (`purchase@bbhotel.com` also listed) | [Site](https://ajmanbeachhotel.com/contact) |
