@@ -45,3 +45,13 @@ Verified public business contact details gathered via Google Search / Google Map
 | **UAE (Ajman)** | The Saj Hotel Ajman | `frontdesk@thesajhotel.com` | `+971 6 741 7979` | 4.1★ (574 reviews) · Al Nuaimiya | [Site](https://www.thesajhotel.com/index.php/contact/) |
 | **UAE (Dubai)** | MD Hotel by Gewan | `reservation.md@gewanhotels.com` | `+971 4 204 9999` | Al Barsha, Sheikh Zayed Rd | [Site](https://gewanhotels.com/hotels/md-hotel-by-gewan/contact/) |
 | **UAE (Ajman)** | Ajman Beach Hotel | `abhreservation@bbhotel.com` | — | Beachfront (`purchase@bbhotel.com` also listed) | [Site](https://ajmanbeachhotel.com/contact) |
+
+## Daily Batch — Thursday, Dec 24, 2026 (Singapore · SGD)
+
+| Region | Business | Email | Phone | Rating / Notes | Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Singapore** | Naumi Hotel Singapore | `info.nsg@naumihotels.com` | `+65 6403 6000` | 4.3★ (1,098 reviews) · 41 Seah St, boutique near Marina Bay (`stay.nsg@naumihotels.com` also listed) | [Site](https://www.naumihotels.com/naumi-hotel-singapore/about/contact) |
+| **Singapore** | Hotel Mono | `reservation@hotelmono.com` | `+65 6326 0430` | 4.0★ (813 reviews) · 18 Mosque St, Chinatown · 46 rooms in 6 shophouses | [Site](https://www.hotelmono.com/contact) |
+| **Singapore** | Hotel Clover The Arts (Hotel Clover Group) | `enquiries@hotelclover.com` | `+65 6439 7088` | 58 South Bridge Rd · Boutique group (Clarke Quay / Boat Quay / Bugis) | [Site](https://www.hotelclover.com/contact/) |
+| **Singapore** | Heritage Collection Singapore | `sgenquiry@hericoll.com` | `+65 6223 7155` | 4.5–4.7★ · Homegrown boutique hotel group (Chinatown, Boat Quay, Seah, KG) | [Site](https://hericoll.com/frequently-asked-questions/) |
+| **Singapore** | Atlas Coffeehouse | `hello@atlascoffeehouse.com.sg` | `+65 6314 2674` | 4.2★ (1,840 reviews) · 6 Duke's Road · Specialty cafe & brunch | [Site](https://www.atlascoffeehouse.com.sg/) |

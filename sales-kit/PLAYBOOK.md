@@ -1,6 +1,6 @@
-# Vpay — Local Restaurant Sales Playbook
+# Virunza — Local Restaurant Sales Playbook
 
-Turn **Vpay** into recurring monthly revenue by offering local restaurants, messes, tiffin centers, bakeries, and biryani shops a **0% commission QR ordering & direct UPI payment system**.
+Turn **Virunza** into recurring monthly revenue by offering local restaurants, messes, tiffin centers, bakeries, and biryani shops a **0% commission QR ordering & direct UPI payment system**.
 
 ---
 

@@ -164,7 +164,7 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
               V
             </span>
             <div className="leading-none">
-              <span className="text-[19px] font-black tracking-tight text-[#1A1A1A]">V<span className="text-[#D94E0F]">pay</span></span>
+              <span className="text-[19px] font-black tracking-[0.06em] text-[#1A1A1A]">VIR<span className="text-[#D94E0F]">UNZA</span></span>
               <span className="block text-[9.5px] font-bold tracking-[0.12em] text-gray-400">SCAN · ORDER · PAY</span>
             </div>
           </div>
@@ -369,7 +369,7 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
                 Typical 22% app commission: {formatMoney(savings.aggregatorFee, cfg.currency)}/mo
               </p>
               <p className="mt-3 text-[12px] font-bold uppercase tracking-wider text-[#0F9D58]">
-                Extra Profit Kept With Vpay
+                Extra Profit Kept With Virunza
               </p>
               <p className="mt-1 text-[34px] font-extrabold tracking-tight text-[#0F9D58]">
                 {formatMoney(savings.netSavings, cfg.currency)}
@@ -602,7 +602,7 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3 border-t border-gray-100 pt-5 text-[13px] font-bold">
             <a
-              href="https://wa.me/919884776652?text=Hi%20Gunasekar%2C%20I%20want%20to%20set%20up%20Vpay%20QR%20ordering%20for%20my%20business."
+              href="https://wa.me/919884776652?text=Hi%20Gunasekar%2C%20I%20want%20to%20set%20up%20Virunza%20QR%20ordering%20for%20my%20business."
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#25D366]/15 px-4 py-2 text-[#128C7E] hover:bg-[#25D366]/25"
@@ -620,7 +620,7 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
       </section>
 
       <footer className="border-t border-gray-200 bg-white px-4 py-6 text-center text-[12.5px] text-gray-500">
-        Vpay · Built by Gunasekar E · Chennai, India · Zero commission for hotels &amp; restaurants
+        Virunza · Built by Gunasekar E · Chennai, India · Zero commission for hotels &amp; restaurants
       </footer>
     </div>
   );

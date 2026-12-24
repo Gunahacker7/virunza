@@ -41,7 +41,7 @@ export function App() {
       const data = await fetchPublicStore();
       setRestaurant(data.restaurant);
       setMenuItems(data.menuItems);
-      document.title = `${data.restaurant.name} — Vpay`;
+      document.title = `${data.restaurant.name} — Virunza`;
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Unable to load menu.');
     } finally {

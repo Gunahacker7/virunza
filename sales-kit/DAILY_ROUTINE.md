@@ -1,4 +1,4 @@
-# Vpay — Daily Autonomous Sales Routine (Gunasekar E)
+# Virunza — Daily Autonomous Sales Routine (Gunasekar E)
 
 A repeatable daily pipeline combining **automated daily prep** (research, inbox monitoring, follow-up tracking, and Gmail drafts) with **5–10 minutes of your review & closing**.
 
@@ -10,9 +10,9 @@ A repeatable daily pipeline combining **automated daily prep** (research, inbox 
 
 | Time (IST) | Owner | Action |
 | :--- | :--- | :--- |
-| **9:30 AM** | Automated Daily Run | Checks Gmail (`gunahacker7@gmail.com`) for replies, bounces, and leads; researches **5 fresh independent hotels/restaurants** in rotating regions; saves personalized **Gmail drafts** linking to the right currency demo (`USD` / `GBP` / `AED` / `SGD` / `CAD`); queues Day-4 / Day-9 follow-up **drafts**; updates the daily tracker. |
+| **9:30 AM** | Automated Daily Run | Runs `npm run autofix:check`; checks Gmail (`gunahacker7@gmail.com`) for replies, bounces, and leads; researches **5 fresh independent hotels/restaurants** in rotating regions; saves personalized **Gmail drafts** linking to the right currency demo (`USD` / `GBP` / `AED` / `SGD` / `CAD`); queues Day-4 / Day-9 follow-up **drafts**; updates the daily tracker. |
 | **10:00 AM** *(5 min)* | Gunasekar | Open **Gmail → Drafts**, scan the 5 personalized drafts, click **Send**. Answer any warm replies immediately. |
-| **10:05 AM** *(5 min)* | Gunasekar | Check **Vpay Owner → Leads** (`https://v-order.cloud.run` → Owner → Leads) for inbound demo requests from `/for-restaurants`. |
+| **10:05 AM** *(5 min)* | Gunasekar | Check **Virunza Owner → Leads** (`https://v-order.cloud.run` → Owner → Leads) for inbound demo requests from `/for-restaurants`. |
 | **3:00–5:00 PM** *(optional)* | Gunasekar | Off-peak restaurant window in **Chennai**: drop into 2–3 busy messes/tiffin/biryani shops with `https://krishna-mess.cloud.run/?table=5` open on your phone, or send 3 Tanglish WhatsApp messages from `sales-kit/PLAYBOOK.md`. |
 | **6:00–8:00 PM** | Follow-up Window | Best overlap for **UK (12:30–2:30 PM)**, **UAE (4:30–6:30 PM)**, and **US East (7:30–9:30 AM)**. Reply quickly to anyone who clicked or emailed back. |
 

@@ -1,10 +1,13 @@
-# Vpay (Anbu Mess)
+# Virunza (Krishna Mess Demo)
 
-Full-stack QR menu, UPI checkout, printable Table QR card generator, and real-time Kitchen & Owner portal for restaurants.
+Full-stack QR menu, UPI checkout, printable Table QR card generator, and real-time Kitchen & Owner portal for restaurants and boutique hotels.
 
-Customers scan a table QR code, browse dishes in English and Tamil, add items to cart, pay directly via UPI (dynamic QR + intent link with pre-filled GST bill), and track live order status — **no app download, no cash-counter queue, and 0% commission per order**.
+Customers scan a table or room QR code, browse dishes in English and Tamil (or multi-currency hotel dining), add items to cart, pay directly via UPI (dynamic QR + intent link with pre-filled GST bill) or room folio, and track live order status — **no app download, no cash-counter queue, and 0% commission per order**.
 
-**Live Demo:** https://menu-qr-pay-463628851609.asia-south1.run.app/?table=5
+**Live Demos:**
+- Global Pricing & Lead Form: https://v-order.cloud.run/for-restaurants
+- Global Hotel Room-Service Demo: https://v-order.cloud.run/hotel-demo?room=204&currency=USD
+- India Restaurant Demo (Krishna Mess): https://krishna-mess.cloud.run/?table=5
 
 ---
 
@@ -55,6 +58,15 @@ npm test
 # Typecheck and build frontend
 npx tsc --noEmit && npm run build
 
+# Check workflow health (code, config, live URLs, leads CRM)
+npm run autofix:check
+
+# Auto-fix safe deterministic issues (rebuild stale dist, clean/dedupe leads)
+npm run autofix
+
+# Optional read-only Gmail draft & bounce hygiene check
+node scripts/autofix.mjs --check --gmail
+
 # Start production server locally (http://localhost:8080)
 npm start
 ```
@@ -64,7 +76,7 @@ See `.env.example` for optional runtime variables:
 - `PORT` (defaults to `8080`)
 - `OWNER_EMAIL` (Google account email allowed to claim initial ownership)
 
-> **Important:** Before taking real customer payments, sign in to **Owner → Settings** and replace the demo UPI ID (`anbumess@okhdfcbank`) with your restaurant's real UPI ID.
+> **Important:** Live payment collection UPI ID is configured in **Owner → Settings** (default: `gunahacker7-4@okaxis`). Never commit secrets or API keys.
 
 ---
 
@@ -75,16 +87,19 @@ See `.env.example` for optional runtime variables:
 ├── server.js                  # Express API + Firebase Admin SDK + static serving
 ├── firestore.rules            # Least-privilege Firestore security rules
 ├── firebase-blueprint.json    # Data model schema
+├── scripts/
+│   └── autofix.mjs            # Self-healing workflow diagnostic & repair CLI
 ├── public/images/             # Optimized dish illustrations (12 items)
 ├── shared/
 │   ├── demoData.js            # Default restaurant settings & 12 bilingual dishes
 │   └── pricing.js             # Pure helpers: upiLink, billTotals, tableUrl, formatInr
 ├── src/
 │   ├── App.tsx
-│   ├── components/            # HeroHeader, MenuView, CheckoutSheet, TableQrView, OwnerView, QrCanvas, DietaryMark
+│   ├── components/            # HeroHeader, MenuView, CheckoutSheet, TableQrView, OwnerView, HotelDemoView, LandingPage, QrCanvas, DietaryMark
 │   └── lib/                   # firebase.ts, api.ts
 └── tests/
-    └── pricing.test.js        # Unit tests for pricing, UPI link, and table URL helpers
+    ├── pricing.test.js        # Unit tests for pricing, UPI link, and table URL helpers
+    └── autofix.test.js        # Unit tests for Virunza autofix checks & repairs
 ```
 
 ---

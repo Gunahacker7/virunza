@@ -382,7 +382,7 @@ export function HotelDemoView({ onOpenPricing, onOpenRestaurantDemo }: HotelDemo
                 onClick={onOpenRestaurantDemo}
                 className="text-[12px] font-bold text-[#C25A14] hover:underline"
               >
-                Looking for Vpay India Restaurant Demo? View Krishna Mess →
+                Looking for Virunza India Restaurant Demo? View Krishna Mess →
               </button>
             </div>
           </div>

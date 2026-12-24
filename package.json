@@ -1,5 +1,5 @@
 {
-  "name": "vpay",
+  "name": "virunza",
   "version": "2.0.0",
   "private": true,
   "type": "module",
@@ -8,7 +8,9 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "start": "node server.js",
-    "test": "node --test tests/pricing.test.js"
+    "test": "node --test tests/pricing.test.js tests/autofix.test.js",
+    "autofix": "node scripts/autofix.mjs --fix",
+    "autofix:check": "node scripts/autofix.mjs --check"
   },
   "dependencies": {
     "express": "^5.1.0",
