@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a per-client Menu QR Pay file with baked config.
+"""Build a per-client VIRUNZA file with baked config.
 Usage: python3 build-client.py client.json [output.html]
 client.json keys: name, tamilName, tagline, upi, wa, gst, taxLabel,
 currency, currencyCode, locale, paymentLink, menu (list, optional).

@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Menu QR Pay — Scan. Order. Pay.</title>
+<title>VIRUNZA — Scan. Order. Pay.</title>
 <meta name="description" content="Modern QR menu card with cart, WhatsApp order and UPI payment for tea shops and hotels.">
 <meta name="theme-color" content="#e23744">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍽️%3C/text%3E%3C/svg%3E">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Menu QR Pay — Scan. Order. Pay.">
+<meta property="og:title" content="VIRUNZA — Scan. Order. Pay.">
 <meta property="og:description" content="QR menu with cart, WhatsApp order and UPI payment. No app needed.">
 <style>
 :root{
@@ -210,7 +210,7 @@ footer{text-align:center;color:var(--muted);padding:8px 20px 130px;font-size:12.
   <div class="toprow">
     <div class="logo">🍽️</div>
     <div class="scan-pill">📱 SCAN · ORDER · PAY</div>
-    <div class="live"><span></span>MENU LIVE</div>
+    <div class="live"><span></span>VIRUNZA · MENU LIVE</div>
   </div>
   <h1 id="restName">Anbu Mess</h1>
   <p class="tamil-name" id="restTamil">அன்பு மெஸ் — சுடச்சுட சாப்பாடு</p>
@@ -342,11 +342,11 @@ footer{text-align:center;color:var(--muted);padding:8px 20px 130px;font-size:12.
 </div>
 
 <div id="toast" hidden></div>
-<footer id="footNote">Menu QR Pay · Scan → Order → UPI Pay<br>No app, no cash-counter queue</footer>
+<footer id="footNote">VIRUNZA · Scan → Order → UPI Pay<br>No app, no cash-counter queue</footer>
 </div>
 <script>
 "use strict";
-/* Menu QR Pay — modern UI. Pure helpers first (unit-testable), UI below. */
+/* VIRUNZA (formerly Menu QR Pay) — modern UI. Pure helpers first (unit-testable), UI below. */
 function upiLink({pa,pn,am,tn}) {
   const q = new URLSearchParams({pa, pn, am: Number(am).toFixed(2), cu:"INR", tn: tn||"Food order"});
   return "upi://pay?" + q.toString();
@@ -609,7 +609,7 @@ function renderHead(){
   $("#demoBadge").hidden = !!SHOP_CONFIG.locked; $("#offerBox").hidden = !!SHOP_CONFIG.locked;
   $("#menuNote").innerHTML = `Prices include packing · ${esc(settings.taxLabel)} added at checkout<br>Pay only after confirming your order total 🙏`;
   $("#tcPay").textContent = settings.paymentLink ? "Scan · Order · Pay Online" : "GPay · PhonePe · Paytm · UPI";
-  $("#footNote").innerHTML = settings.paymentLink ? "Menu QR Pay · Scan → Order → Pay Online<br>No app, no cash-counter queue" : "Menu QR Pay · Scan → Order → UPI Pay<br>No app, no cash-counter queue";
+  $("#footNote").innerHTML = settings.paymentLink ? "VIRUNZA · Scan → Order → Pay Online<br>No app, no cash-counter queue" : "VIRUNZA · Scan → Order → UPI Pay<br>No app, no cash-counter queue";
   $("#tcName").textContent = settings.name;
   $("#tableBadge").textContent = table ? "🪑 Table " + table : "🪑 Takeaway / Counter";
   document.title = settings.name + " — Menu & Pay";

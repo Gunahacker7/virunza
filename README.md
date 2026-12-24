@@ -1,4 +1,6 @@
-# Menu QR Pay — Modern UI
+# VIRUNZA — Startup Development – MVP v1.0
+
+Formerly Menu QR Pay. QR menu + order + payment for small hotels and food shops.
 
 Colourful, mobile-first QR menu (tea-shop / hotel style) + cart + WhatsApp order + UPI payment.
 One QR per table: scan → menu → order → pay. No app for customers, no cash-counter queue.

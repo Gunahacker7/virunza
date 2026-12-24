@@ -1,5 +1,5 @@
 "use strict";
-/* Menu QR Pay backend v2 core (free-tier friendly).
+/* VIRUNZA backend v2 core (free-tier friendly).
    Runs as Vercel serverless functions. Storage: Upstash Redis REST
    (free tier) when UPSTASH_REDIS_REST_URL/TOKEN are set; otherwise an
    in-memory store (demo only — serverless instances do not share it).
