@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   checkAndFixLeadsMarkdown,
+  checkBrandDrift,
   checkFirestoreRulesText,
   checkIgnoreFiles,
   inspectGmailDrafts,
@@ -93,4 +94,17 @@ test('inspectGmailDrafts detects blank and duplicate recipient drafts', () => {
   assert.equal(issues.length, 2);
   assert.ok(issues[0].message.includes('Blank Gmail draft detected: d1'));
   assert.ok(issues[1].message.includes('Duplicate Gmail draft recipient'));
+});
+
+test('checkBrandDrift flags stale Vpay, Anbu Mess, and raw Cloud Run URLs', () => {
+  assert.deepEqual(
+    checkBrandDrift([{ file: 'src/App.tsx', content: 'Virunza — Krishna Mess' }]),
+    []
+  );
+  const issues = checkBrandDrift([
+    { file: 'index.html', content: '<title>Vpay</title>' },
+    { file: 'shared/demoData.js', content: "name: 'Anbu Mess'" },
+    { file: 'sales-kit/PLAYBOOK.md', content: 'https://menu-qr-pay-463628851609.asia-south1.run.app/?table=5' },
+  ]);
+  assert.equal(issues.length, 3);
 });

@@ -77,6 +77,15 @@ export function App() {
     return { count, ...totals };
   }, [cart, menuItems, restaurant.gstPct]);
 
+  useEffect(() => {
+    const onPopState = () => {
+      setRouteMode(detectRouteMode());
+      setTable(new URLSearchParams(window.location.search).get('table')?.trim() || '');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const handleOrderPlaced = useCallback((order: OrderRecord) => {
     setTrackedOrder(order);
     setCart({});
@@ -103,8 +112,9 @@ export function App() {
   if (routeMode === 'hotel') {
     return (
       <HotelDemoView
-        onOpenPricing={() => {
-          window.history.pushState({}, '', '/for-restaurants');
+        onOpenPricing={(cur?: string) => {
+          const qs = cur ? `?currency=${encodeURIComponent(cur)}` : '';
+          window.history.pushState({}, '', `/for-restaurants${qs}`);
           setRouteMode('landing');
         }}
         onOpenRestaurantDemo={() => {

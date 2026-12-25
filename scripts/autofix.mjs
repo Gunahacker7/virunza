@@ -312,6 +312,26 @@ function runCmd(bin, args, cwd) {
   }
 }
 
+export function checkBrandDrift(entries) {
+  const issues = [];
+  for (const { file, content } of entries) {
+    const src = String(content || '');
+    if (/\bvpay\b/i.test(src)) {
+      issues.push({ level: 'warn', message: `Stale brand "Vpay" found in ${file} (expected "Virunza").` });
+    }
+    if (/\banbu\s+mess\b/i.test(src)) {
+      issues.push({ level: 'warn', message: `Stale demo name "Anbu Mess" found in ${file} (expected "Krishna Mess").` });
+    }
+    if (file.startsWith('sales-kit/') && /menu-qr-pay-463628851609\.asia-south1\.run\.app/i.test(src)) {
+      issues.push({
+        level: 'warn',
+        message: `Raw Cloud Run URL found in ${file}; prefer v-order.cloud.run / krishna-mess.cloud.run.`,
+      });
+    }
+  }
+  return issues;
+}
+
 async function checkEndpoints() {
   const results = [];
   for (const ep of DEFAULT_ENDPOINTS) {
@@ -352,7 +372,17 @@ async function checkEndpoints() {
             : `Store issue: name=${rest.name || 'missing'}, items=${menuCount}, upi=${vpaCheck.ok ? rest.upiId : vpaCheck.reason}`,
         });
       } else {
-        results.push({ name: ep.name, ok: true, status: res.status, latencyMs, message: `HTTP ${res.status}` });
+        const html = await res.text();
+        const titleMatch = html.match(/<title>([^<]*)<\/title>/i);
+        const title = titleMatch ? titleMatch[1].trim() : '';
+        const hasVirunza = /virunza/i.test(title);
+        results.push({
+          name: ep.name,
+          ok: hasVirunza,
+          status: res.status,
+          latencyMs,
+          message: hasVirunza ? `HTTP ${res.status} · "${title}"` : `HTTP ${res.status} · unexpected title "${title}"`,
+        });
       }
     } catch (err) {
       results.push({
@@ -475,6 +505,26 @@ export async function runAutofix({
     if (check.ok) addResult('payments', 'ok', `Default UPI VPA valid: ${check.vpa}`);
     else addResult('payments', 'error', check.reason);
   }
+
+  // 3b. Brand & URL drift check
+  const brandFiles = [
+    'index.html',
+    'package.json',
+    'README.md',
+    'shared/demoData.js',
+    'src/App.tsx',
+    'src/components/LandingPage.tsx',
+    'src/components/HotelDemoView.tsx',
+    'src/components/OwnerView.tsx',
+    'sales-kit/PLAYBOOK.md',
+    'sales-kit/DAILY_ROUTINE.md',
+  ];
+  const entries = brandFiles
+    .filter((f) => fs.existsSync(path.join(root, f)))
+    .map((file) => ({ file, content: fs.readFileSync(path.join(root, file), 'utf8') }));
+  const driftIssues = checkBrandDrift(entries);
+  if (driftIssues.length === 0) addResult('brand', 'ok', 'No stale Vpay/Anbu Mess/raw Cloud Run URL drift detected.');
+  else for (const iss of driftIssues) addResult('brand', iss.level, iss.message);
 
   // 4. Leads CRM validation & autofix
   const leadsPath = path.join(root, 'sales-kit/INTERNATIONAL_LEADS.md');

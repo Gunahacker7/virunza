@@ -23,7 +23,7 @@ interface LandingPageProps {
   onOpenHotelDemo: (currency?: string) => void;
 }
 
-type RegionKey = 'IN' | 'US' | 'UK' | 'UAE';
+type RegionKey = 'IN' | 'US' | 'UK' | 'CA' | 'SG' | 'UAE';
 
 const REGION_CONFIG: Record<
   RegionKey,
@@ -80,6 +80,32 @@ const REGION_CONFIG: Record<
     annual: { setup: '£0 setup fee (save £129)', price: '£399', note: 'Effective cost ~£33/month' },
     payLabel: 'Room Folio / Card',
   },
+  CA: {
+    label: 'Canada (CA$)',
+    currency: 'CAD',
+    defaultDaily: 30,
+    defaultBill: 45,
+    minBill: 15,
+    maxBill: 150,
+    stepBill: 5,
+    starter: { setup: 'CA$129 one-time setup', price: 'CA$49' },
+    growth: { setup: 'CA$199 one-time setup', price: 'CA$89', monthlyNum: 89 },
+    annual: { setup: 'CA$0 setup fee (save CA$199)', price: 'CA$649', note: 'Effective cost ~CA$54/month' },
+    payLabel: 'Room Folio / Card',
+  },
+  SG: {
+    label: 'Singapore (S$)',
+    currency: 'SGD',
+    defaultDaily: 35,
+    defaultBill: 42,
+    minBill: 12,
+    maxBill: 150,
+    stepBill: 2,
+    starter: { setup: 'S$129 one-time setup', price: 'S$49' },
+    growth: { setup: 'S$189 one-time setup', price: 'S$89', monthlyNum: 89 },
+    annual: { setup: 'S$0 setup fee (save S$189)', price: 'S$649', note: 'Effective cost ~S$54/month' },
+    payLabel: 'Room Folio / Card',
+  },
   UAE: {
     label: 'UAE (AED)',
     currency: 'AED',
@@ -95,8 +121,32 @@ const REGION_CONFIG: Record<
   },
 };
 
+function detectInitialRegion(): RegionKey {
+  if (typeof window === 'undefined') return 'US';
+  const p = new URLSearchParams(window.location.search);
+  const raw = (p.get('region') || p.get('currency') || '').toUpperCase();
+  const map: Record<string, RegionKey> = {
+    IN: 'IN',
+    INR: 'IN',
+    US: 'US',
+    USD: 'US',
+    UK: 'UK',
+    GB: 'UK',
+    GBP: 'UK',
+    CA: 'CA',
+    CAD: 'CA',
+    SG: 'SG',
+    SGD: 'SG',
+    UAE: 'UAE',
+    AE: 'UAE',
+    AED: 'UAE',
+  };
+  return map[raw] || 'US';
+}
+
 export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
-  const [region, setRegion] = useState<RegionKey>('US');
+  const initialRegion = useMemo(detectInitialRegion, []);
+  const [region, setRegion] = useState<RegionKey>(initialRegion);
   const cfg = REGION_CONFIG[region];
   const [dailyOrders, setDailyOrders] = useState(cfg.defaultDaily);
   const [avgBill, setAvgBill] = useState(cfg.defaultBill);
@@ -105,7 +155,7 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
     businessName: '',
     contactInfo: '',
     cityRegion: '',
-    plan: 'Growth',
+    plan: `Growth (${REGION_CONFIG[initialRegion].label})`,
     notes: '',
   });
   const [leadSubmitting, setLeadSubmitting] = useState(false);
@@ -145,6 +195,11 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
     setRegion(r);
     setDailyOrders(REGION_CONFIG[r].defaultDaily);
     setAvgBill(REGION_CONFIG[r].defaultBill);
+    setLeadForm((prev) => {
+      const tier = prev.plan.split(' (')[0] || 'Growth';
+      const validTier = tier === 'Starter' || tier === 'Growth' || tier === 'Annual Saver' ? tier : 'Growth';
+      return { ...prev, plan: `${validTier} (${REGION_CONFIG[r].label})` };
+    });
   }
 
   const savings = useMemo(() => {
@@ -293,7 +348,7 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
         <div className="mb-5 flex flex-wrap items-center justify-center gap-2">
           <Globe className="h-4 w-4 text-gray-500" />
           <span className="mr-1 text-[13px] font-bold text-gray-600">Pricing Region:</span>
-          {(['US', 'UK', 'UAE', 'IN'] as RegionKey[]).map((key) => (
+          {(['US', 'UK', 'CA', 'SG', 'UAE', 'IN'] as RegionKey[]).map((key) => (
             <button
               key={key}
               type="button"
@@ -521,6 +576,7 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
                 Your name *
                 <input
                   required
+                  maxLength={80}
                   value={leadForm.contactName}
                   onChange={(e) => setLeadForm({ ...leadForm, contactName: e.target.value })}
                   placeholder="Alex / Karthik"
@@ -532,6 +588,7 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
                 Hotel / Restaurant name *
                 <input
                   required
+                  maxLength={100}
                   value={leadForm.businessName}
                   onChange={(e) => setLeadForm({ ...leadForm, businessName: e.target.value })}
                   placeholder="Harborview Boutique Hotel"
@@ -543,6 +600,7 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
                 WhatsApp / Phone or Email *
                 <input
                   required
+                  maxLength={160}
                   value={leadForm.contactInfo}
                   onChange={(e) => setLeadForm({ ...leadForm, contactInfo: e.target.value })}
                   placeholder="+1 555-0123 or gm@hotel.com"
@@ -553,6 +611,7 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
               <label className="block text-[12.5px] font-bold text-gray-700">
                 City / Country
                 <input
+                  maxLength={80}
                   value={leadForm.cityRegion}
                   onChange={(e) => setLeadForm({ ...leadForm, cityRegion: e.target.value })}
                   placeholder="Austin, US / Chennai, IN"
@@ -576,6 +635,7 @@ export function LandingPage({ onOpenDemo, onOpenHotelDemo }: LandingPageProps) {
               <label className="block text-[12.5px] font-bold text-gray-700 sm:col-span-2">
                 Number of rooms / tables &amp; notes (optional)
                 <input
+                  maxLength={300}
                   value={leadForm.notes}
                   onChange={(e) => setLeadForm({ ...leadForm, notes: e.target.value })}
                   placeholder="e.g. 18 rooms + cafe dining, want bilingual menu"

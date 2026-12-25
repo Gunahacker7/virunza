@@ -21,7 +21,7 @@ import type { CurrencyCode } from '../../shared/pricing';
 import type { OrderRecord, OrderStatus } from '../types';
 
 interface HotelDemoViewProps {
-  onOpenPricing: () => void;
+  onOpenPricing: (currency?: string) => void;
   onOpenRestaurantDemo: () => void;
 }
 
@@ -164,6 +164,7 @@ export function HotelDemoView({ onOpenPricing, onOpenRestaurantDemo }: HotelDemo
       if (!res.ok) throw new Error(data.error || 'Could not place room-service order.');
       setTrackedOrder(data);
       setCart({});
+      setNotes('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to send order.');
     } finally {
@@ -188,7 +189,7 @@ export function HotelDemoView({ onOpenPricing, onOpenRestaurantDemo }: HotelDemo
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
-              onClick={onOpenPricing}
+              onClick={() => onOpenPricing(currency)}
               className="inline-flex items-center gap-1 rounded-full bg-white/12 px-3 py-1 text-[11.5px] font-bold text-white/90 hover:bg-white/20"
             >
               <ArrowLeft className="h-3.5 w-3.5" />

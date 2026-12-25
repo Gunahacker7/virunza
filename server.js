@@ -192,6 +192,12 @@ async function requireStaffOrOwner(req, res, next) {
 
 const app = express();
 app.use(express.json({ limit: '512kb' }));
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  next();
+});
 
 // Health check
 app.get('/api/health', (_req, res) => {
@@ -226,7 +232,8 @@ app.post('/api/public/orders', async (req, res) => {
     await ensureSeeded();
     const restSnap = await RESTAURANT_REF.get();
     const restData = restSnap.data() || DEFAULT_RESTAURANT;
-    if (restData.isOpen === false) {
+    const demoMode = req.body?.demoMode === 'hotel' ? 'hotel' : 'restaurant';
+    if (demoMode === 'restaurant' && restData.isOpen === false) {
       return res.status(409).json({ error: 'Restaurant is currently closed for new orders.' });
     }
 
@@ -249,7 +256,6 @@ app.post('/api/public/orders', async (req, res) => {
       return res.status(400).json({ error: 'Invalid cart quantities.' });
     }
 
-    const demoMode = req.body?.demoMode === 'hotel' ? 'hotel' : 'restaurant';
     const rawCurrency = cleanString(req.body?.currency, 6).toUpperCase();
     const allowedHotelCurrencies = new Set(['USD', 'GBP', 'CAD', 'AED', 'SGD', 'EUR']);
     const currency =
@@ -379,6 +385,9 @@ app.post('/api/public/orders', async (req, res) => {
 
 // Public live order status tracking (authorized by random trackingToken compared via SHA-256 hash)
 app.get('/api/public/orders/:id', async (req, res) => {
+  if (!checkRateLimit('track', clientIp(req), 120, 10 * 60 * 1000)) {
+    return res.status(429).json({ error: 'Too many status checks. Please wait a moment.' });
+  }
   try {
     const orderId = cleanString(req.params.id, 100);
     const token = cleanString(req.query.token, 100);
@@ -487,7 +496,7 @@ app.put('/api/owner/settings', verifyUser, requireStaffOrOwner, async (req, res)
     const offerMinAmount = Math.max(0, Math.min(MAX_PRICE, Number(body.offerMinAmount ?? req.restaurant.offerMinAmount) || 0));
     const upiCandidate = cleanString(body.upiId || req.restaurant.upiId, 100);
     if (!VPA_REGEX.test(upiCandidate)) {
-      return res.status(400).json({ error: 'Please enter a valid UPI ID (for example, name@okhdfcbank).' });
+      return res.status(400).json({ error: 'Please enter a valid UPI ID (for example, name@okaxis).' });
     }
     const staffEmails = Array.isArray(body.staffEmails)
       ? [...new Set(body.staffEmails.map(cleanEmail).filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)))].slice(0, 20)
@@ -774,13 +783,23 @@ app.patch('/api/owner/leads/:id', verifyUser, requireStaffOrOwner, async (req, r
   }
 });
 
-// Serve static Vite build
+// Serve static Vite build (hashed assets cached, index.html never stale)
 const distDir = path.join(__dirname, 'dist');
-app.use(express.static(distDir, { maxAge: '1h' }));
+app.use(
+  express.static(distDir, {
+    maxAge: '1h',
+    setHeaders(res, filePath) {
+      if (filePath.endsWith('index.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  })
+);
 
 app.get('/{*splat}', (_req, res) => {
   const indexHtml = path.join(distDir, 'index.html');
   if (fs.existsSync(indexHtml)) {
+    res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(indexHtml);
   } else {
     res.status(404).send('App build not found. Run npm run build.');

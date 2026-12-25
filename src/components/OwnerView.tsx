@@ -369,7 +369,7 @@ export function OwnerView({
   }
 
   async function handleResetMenu() {
-    if (!window.confirm('Restore all 12 default Anbu Mess menu items?')) return;
+    if (!window.confirm('Restore all 12 default demo menu items?')) return;
     try {
       await resetDemoMenu();
       notify('Default menu restored!');
@@ -1173,7 +1173,7 @@ export function OwnerView({
                 required
                 value={settingsForm.upiId}
                 onChange={(e) => setSettingsForm({ ...settingsForm, upiId: e.target.value })}
-                placeholder="restaurant@okhdfcbank"
+                placeholder="name@okaxis"
                 className="mt-1 w-full rounded-xl border border-gray-200 px-3 py-2 text-[14px] font-semibold focus:border-[#EA580C] focus:outline-none"
               />
             </label>

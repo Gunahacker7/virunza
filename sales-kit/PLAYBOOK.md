@@ -35,10 +35,10 @@ Turn **Virunza** into recurring monthly revenue by offering local restaurants, m
 > I built a simple **Scan → Order → UPI Pay** menu system for local restaurants — **zero commission**, money goes straight to your bank UPI, and customers don't need any app.
 >
 > Try the live demo on your phone right now (Table 5):
-> https://menu-qr-pay-463628851609.asia-south1.run.app/?table=5
+> https://krishna-mess.cloud.run/?table=5
 >
 > Pricing & savings calculator:
-> https://menu-qr-pay-463628851609.asia-south1.run.app/for-restaurants
+> https://v-order.cloud.run/for-restaurants
 >
 > I can set up your complete menu + Table QR cards in 24 hours. Can I drop by for a 3-minute demo tomorrow between 3–5 PM (non-rush hour)?
 
@@ -48,7 +48,7 @@ Turn **Virunza** into recurring monthly revenue by offering local restaurants, m
 > Ungal hotel / mess-ku **Scan → Order → UPI Pay** digital menu system irukku. Customer table QR scan pannuna odane menu open aagum, GPay/PhonePe-la direct ah **unga account-ke** panam varum — **0% commission, no app download!**
 >
 > Live demo inga paarunga:
-> https://menu-qr-pay-463628851609.asia-south1.run.app/?table=5
+> https://krishna-mess.cloud.run/?table=5
 >
 > 1 day-la full menu + Table QR cards ready panni tharuven. Tomorrow 3–5 PM free-ah irundha 3 min demo kaatturen anna. Ok-va?
 
@@ -56,7 +56,7 @@ Turn **Virunza** into recurring monthly revenue by offering local restaurants, m
 
 ## 4. 3-Minute In-Person Demo Script (Visit 3–5 PM Off-Peak!)
 
-1. **Hand them their phone or show yours** on `/?table=5`. Point out their name/food can replace *Anbu Mess*.
+1. **Hand them their phone or show yours** on `/?table=5`. Point out their name/food can replace *Krishna Mess*.
 2. **Tap Veg Only**, switch categories (`Tiffin` / `Biryani`), and add **Masala Dosa + Chicken Biryani + Filter Coffee**.
 3. **Tap the green `View order →` bar** — show the auto-calculated GST bill and the pre-filled **UPI QR + Pay with UPI App** button.
 4. **Switch to `Table QR` tab** — show how fast you can print Table 1–12 tent cards.

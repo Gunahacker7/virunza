@@ -120,6 +120,8 @@ export function CheckoutSheet({
         items: lines.map((l) => ({ itemId: l.item.id, qty: l.qty })),
       });
       onOrderPlaced(order);
+      setNotes('');
+      setUtrRef('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to place order.');
     } finally {
@@ -194,11 +196,11 @@ export function CheckoutSheet({
 
                 <div className="mt-3 inline-flex items-center justify-center">
                   {trackedOrder.paymentVerified ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-emerald-700">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[12px] font-bold text-emerald-700">
                       <CheckCircle2 className="h-3.5 w-3.5" /> Payment verified by staff
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-amber-800">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-[12px] font-bold text-amber-800">
                       <Clock className="h-3.5 w-3.5" /> Awaiting staff payment check
                     </span>
                   )}
@@ -419,13 +421,19 @@ export function CheckoutSheet({
                   </p>
                 )}
 
+                {!restaurant.isOpen && (
+                  <p role="alert" className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] font-semibold text-amber-800">
+                    The restaurant is currently closed for new orders.
+                  </p>
+                )}
+
                 <button
                   type="button"
                   disabled={submitting || lines.length === 0 || !restaurant.isOpen}
                   onClick={handlePlaceOrder}
                   className="mt-3 w-full rounded-2xl bg-[#0F9D58] py-3.5 text-[15px] font-extrabold text-white shadow-sm transition hover:bg-[#0B8549] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {submitting ? 'Sending order...' : 'I have paid — Place order'}
+                  {submitting ? 'Sending order...' : restaurant.isOpen ? 'I have paid — Place order' : 'Currently Closed'}
                 </button>
                 <p className="mt-2 text-[11px] leading-snug text-gray-500">
                   Our staff checks the UPI alert and updates your live order status immediately.

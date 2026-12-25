@@ -1,6 +1,6 @@
 export const DEFAULT_RESTAURANT = {
-  name: 'Anbu Mess',
-  tamilSubtitle: 'அன்பு மெஸ் · சுடச்சுட சாப்பாடு',
+  name: 'Krishna Mess',
+  tamilSubtitle: 'கிருஷ்ணா மெஸ் · சுடச்சுட சாப்பாடு',
   tagline: 'Fresh South Indian meals, served hot.',
   upiId: 'gunahacker7-4@okaxis',
   gstPct: 5,
