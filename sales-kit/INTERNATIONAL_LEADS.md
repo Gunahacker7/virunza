@@ -55,3 +55,13 @@ Verified public business contact details gathered via Google Search / Google Map
 | **Singapore** | Hotel Clover The Arts (Hotel Clover Group) | `enquiries@hotelclover.com` | `+65 6439 7088` | 58 South Bridge Rd · Boutique group (Clarke Quay / Boat Quay / Bugis) | [Site](https://www.hotelclover.com/contact/) |
 | **Singapore** | Heritage Collection Singapore | `sgenquiry@hericoll.com` | `+65 6223 7155` | 4.5–4.7★ · Homegrown boutique hotel group (Chinatown, Boat Quay, Seah, KG) | [Site](https://hericoll.com/frequently-asked-questions/) |
 | **Singapore** | Atlas Coffeehouse | `hello@atlascoffeehouse.com.sg` | `+65 6314 2674` | 4.2★ (1,840 reviews) · 6 Duke's Road · Specialty cafe & brunch | [Site](https://www.atlascoffeehouse.com.sg/) |
+
+## Daily Batch — Friday, Dec 25, 2026 (Canada · CAD)
+
+| Region | Business | Email | Phone | Rating / Notes | Source |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Canada (Vancouver, BC)** | Granville Island Hotel | `reservations@granvilleislandhotel.com` | `+1 604-683-7373` | 4.5★ (1,115 reviews) · 1253 Johnston St · Independent waterfront boutique | [Site](https://granvilleislandhotel.com/contact/) |
+| **Canada (Vancouver, BC)** | Blue Horizon Hotel | `info@bluehorizonhotel.com` | `+1 604-688-1411` | 4.5★ (2,728 reviews) · 1225 Robson St · Locally owned boutique + ABODE Restaurant | [Site](https://www.bluehorizonhotel.com/contact/) |
+| **Canada (Toronto, ON)** | The Hazelton Hotel | `reservations@thehazeltonhotel.com` | `+1 866-473-6301` | 4.7★ (872 reviews) · 118 Yorkville Ave · Low-rise luxury boutique (`concierge@thehazeltonhotel.com` also listed) | [Site](https://www.thehazeltonhotel.com/contact/) |
+| **Canada (Montreal, QC)** | Hôtel Gault | `accueil@hotelgault.com` | `+1 514-904-1616` | 4.7★ (587 reviews) · 449 Sainte-Hélène St, Old Montreal · 30 suites (`restaurant@hotelgault.com` also listed) | [Site](https://hotelgault.com/contact/) |
+| **Canada (Montreal, QC)** | Hotel William Gray | `info@hotelwilliamgray.com` | `+1 514-656-5600` | 4.6★ (1,954 reviews) · 421 Rue Saint-Vincent, Old Montreal · Boutique + Maggie Oakes / rooftop | [Site](https://hotelwilliamgray.com/contact/) |
