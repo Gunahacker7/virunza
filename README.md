@@ -77,3 +77,14 @@ back to in-memory storage (demo only — instances don't share memory).
 - Config: see `.env.example`. Client file: set `"backend": true` in
   client.json for build-client.py. Tests: `node --test test/backend.test.js`.
 - QR rendering is embedded offline SVG (no CDN) — older note above is stale.
+
+
+## VIRUNZA — live demo & support
+
+**VIRUNZA** is a QR menu + ordering + UPI payment app for small hotels, restaurants and takeaway shops. Customers scan a table QR, browse the menu, place an order and pay by UPI; staff track orders in the kitchen/owner portal.
+
+- **Live demo:** https://menu-qr-pay.vercel.app
+- **Features:** printable table QR cards, mobile menu with cart and GST bill, dynamic UPI QR / UPI app payment, WhatsApp order option, kitchen & owner portal, server-side price checks.
+- **Tech:** HTML/CSS/JavaScript front end, Vercel serverless functions in `api/`, optional Upstash Redis for persistent orders.
+- **Honest demo note:** the demo uses in-memory orders (they do not persist across server instances/restarts) and manual UPI verification — staff confirm the UPI/bank alert before treating an order as paid. Configure a payment gateway and persistent storage for production use.
+- **Sponsor:** https://github.com/sponsors/Gunahacker7
